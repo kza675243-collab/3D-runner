@@ -1,339 +1,243 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>寫實草地小貓衝刺 - 3D 體驗版</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marine Engineer Class Exam Oral Q&A 溫習工具</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body { overflow: hidden; background: #87CEEB; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; touch-action: none; }
-    #hud {
-      position: absolute; top: 16px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      pointer-events: none; z-index: 5;
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
     }
-    .badge {
-      background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);
-      color: #fff; padding: 10px 18px; border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.2); font-weight: 700; font-size: 16px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.6; }
+    .container { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 12px; color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    select, button, input, textarea {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.95rem;
     }
-    .highlight { color: #fbbf24; font-size: 20px; }
-    #controls {
-      position: absolute; bottom: 24px; left: 20px; right: 20px;
-      display: flex; justify-content: space-between; align-items: flex-end;
-      pointer-events: none; z-index: 5;
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    .btn-primary { background: #0284c7; border-color: #0284c7; }
+    .btn-ok { background: #15803d; border-color: #15803d; }
+    .btn-warn { background: #b45309; border-color: #b45309; }
+    .stats { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; margin-bottom: 16px; min-height: 220px;
     }
-    .btn-group { display: flex; gap: 12px; pointer-events: auto; }
-    .ctrl-btn {
-      width: 68px; height: 68px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(6px);
-      border: 2px solid rgba(255, 255, 255, 0.6); color: #fff;
-      font-size: 22px; font-weight: 800; display: flex; justify-content: center; align-items: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.25); cursor: pointer;
+    .tag {
+      display: inline-block; font-size: 0.78rem; padding: 2px 8px; border-radius: 999px;
+      background: #0f172a; color: var(--accent); border: 1px solid var(--border); margin-bottom: 10px;
     }
-    .ctrl-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.45); }
-    .action-btn {
-      width: auto; padding: 0 22px; border-radius: 34px; font-size: 16px;
+    .question { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; }
+    .answer-box {
+      border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 14px;
+      display: none; white-space: pre-line; color: #e2e8f0;
     }
-    .boost { background: rgba(245, 158, 11, 0.85); border-color: #fef08a; }
-    .trap { background: rgba(120, 53, 15, 0.88); border-color: #fdba74; }
-    #tip {
-      position: absolute; top: 72px; width: 100%; text-align: center;
-      color: #1e293b; font-size: 13px; font-weight: 600;
-      text-shadow: 0 1px 4px rgba(255,255,255,0.8); pointer-events: none;
-    }
+    .answer-box.show { display: block; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .form-grid { display: grid; gap: 10px; margin-top: 12px; }
   </style>
-  <script src="https://cloudflare.com"></script>
 </head>
 <body>
-  <div id="hud">
-    <div class="badge">整蠱對手：<span id="score" class="highlight">0</span> 次</div>
-    <div class="badge" id="speed-tag">速度：正常</div>
-  </div>
-  <div id="tip">電腦：A/D 或左右鍵轉向，空白鍵衝刺，E 放陷阱 ｜ 手機/iPad：用下方按鈕</div>
+  <div class="container">
+    <h1>🚢 Marine Engineer Oral Exam Q&A 測試器</h1>
 
-  <div id="controls">
-    <div class="btn-group">
-      <div class="ctrl-btn" id="btn-left">◀</div>
-      <div class="ctrl-btn" id="btn-right">▶</div>
+    <div class="controls">
+      <select id="catFilter">
+        <option value="ALL">全部分類</option>
+        <option value="Main Engine">Main Engine 主機</option>
+        <option value="Aux & Boiler">Aux & Boiler 輔機/鍋爐</option>
+        <option value="Electrical">Electrical 電機/自動化</option>
+        <option value="Safety & MARPOL">Safety & MARPOL 安全/防污</option>
+      </select>
+      <button id="toggleReview">只溫未熟題目：關</button>
+      <button id="randomBtn" class="btn-primary">🎲 隨機抽問</button>
+      <button id="nextBtn">下一題 ➡️</button>
     </div>
-    <div class="btn-group">
-      <div class="ctrl-btn action-btn trap" id="btn-trap">💩 陷阱</div>
-      <div class="ctrl-btn action-btn boost" id="btn-boost">⚡ 暴衝</div>
+
+    <div class="stats" id="statsText">載入中...</div>
+
+    <div class="card">
+      <span class="tag" id="qCat">分類</span>
+      <span class="tag" id="qStatus">狀態</span>
+      <div class="question" id="qText">題目</div>
+      <button id="revealBtn">👀 顯示標準答題重點</button>
+      <div class="answer-box" id="aText">答案</div>
+
+      <div class="card-actions">
+        <button class="btn-ok" id="markKnown">✅ 答得出（已熟習）</button>
+        <button class="btn-warn" id="markUnknown">⚠️ 仲未熟（加入重溫）</button>
+      </div>
     </div>
+
+    <details>
+      <summary>➕ 新增考官題目 / 備份題庫</summary>
+      <div class="form-grid">
+        <select id="newCat">
+          <option value="Main Engine">Main Engine 主機</option>
+          <option value="Aux & Boiler">Aux & Boiler 輔機/鍋爐</option>
+          <option value="Electrical">Electrical 電機/自動化</option>
+          <option value="Safety & MARPOL">Safety & MARPOL 安全/防污</option>
+        </select>
+        <input id="newQ" type="text" placeholder="輸入考官問題（例如：Scavenge fire 徵兆同處理步驟？）" />
+        <textarea id="newA" rows="4" placeholder="輸入答題要點（建議分點寫關鍵動作同安全檢查）"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" id="addBtn">儲存題目</button>
+          <button id="exportBtn">⬇️ 匯出題庫 JSON</button>
+        </div>
+      </div>
+    </details>
   </div>
 
   <script>
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x93c5fd);
-    scene.fog = new THREE.FogExp2(0x93c5fd, 0.012);
-
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 180);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
-    document.body.appendChild(renderer.domElement);
-
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3f6212, 0.75);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.3);
-    sunLight.position.set(25, 45, 20);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 1024;
-    sunLight.shadow.mapSize.height = 1024;
-    const d = 45;
-    sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
-    scene.add(sunLight);
-
-    function createGrassTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512; canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#4d7c0f';
-      ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 12000; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? '#65a30d' : '#365314';
-        ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 6);
+    const defaultQuestions = [
+      {
+        id: 1,
+        cat: "Main Engine",
+        q: "主機發生 Scavenge Fire（掃氣箱著火）有咩徵兆？應該點樣一步步處理？",
+        a: "【徵兆】\n1. 掃氣箱溫度（Scavenge air temp）及排氣溫度急升。\n2. 增壓器（Turbocharger）出現喘振（Surging）或轉速異常。\n3. 煙囪冒黑煙，掃氣箱放殘管（Drain）冒火花或熱氣。\n\n【處理步驟】\n1. 通知駕駛台（Bridge）減速（Slow down）並報告輪機長（C/E）。\n2. 切斷該缸燃油（Cut off fuel to affected cylinder）並加大該缸氣缸油注油量。\n3. 關閉掃氣箱放殘閥，檢查消防系統（CO2 / Steam / Water mist）準備就緒。\n4. 若火勢受控，減速維持運轉直至溫度下降；若失控則停車（Stop engine）、關通風，確認人員撤離後施放固定滅火系統。\n5. 事後徹底冷卻並檢查活塞環、缸套及刮油環（Stuffing box）有冇損毀。"
+      },
+      {
+        id: 2,
+        cat: "Safety & MARPOL",
+        q: "Oily Water Separator (OWS) 油水分離器嘅法定排放標準係幾多？15 ppm alarm 響時有咩動作？",
+        a: "【排放標準】\n• 根據 MARPOL Annex I，任何海域排放經處理艙底水，含油量不得超過 15 ppm，且須具備自動停止裝置（Automatic stopping device）。\n\n【15 ppm 報警時自動動作】\n1. 15 ppm Bilge Alarm 觸發聲光報警。\n2. 三通閥（3-way solenoid valve）自動切換，將水排回 Bilge Holding Tank（停止舷外排放）。\n3. 同時記錄器（Oil Content Meter）記低超標時間及狀態。"
+      },
+      {
+        id: 3,
+        cat: "Aux & Boiler",
+        q: "輔鍋爐（Auxiliary Boiler）點火前有咩重要安全檢查？點解要 Pre-purge（預吹掃）？",
+        a: "【點火前檢查】\n1. 確認水位計（Gauge glass）水位正常，吹洗水位計確保無假水位。\n2. 檢查燃油溫度、壓力及霧化風／蒸汽壓力正常。\n3. 確認排煙道擋板（Damper）打開、安全閥無卡死。\n\n【Pre-purge 目的】\n• 啟動鼓風機（FD Fan）將爐膛內可能積聚嘅未燃燒油氣吹走，防止點火時發生爐膛爆炸（Furnace explosion）。"
+      },
+      {
+        id: 4,
+        cat: "Electrical",
+        q: "兩部發電機（Generator）手動並車（Paralleling）需要滿足邊幾個條件？",
+        a: "1. 電壓相等（Same Voltage）。\n2. 頻率相等（Same Frequency，通常待並機略快少許，同步表順時針慢轉）。\n3. 相序一致（Same Phase Sequence）。\n4. 相位角相同（In Phase — 同步表指針接近 12 點位置前少許合閘）。"
       }
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(30, 30);
-      return tex;
-    }
-
-    const groundMat = new THREE.MeshStandardMaterial({
-      map: createGrassTexture(),
-      roughness: 0.85,
-      metalness: 0.05
-    });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    const grassCount = 4500;
-    const bladeGeo = new THREE.ConeGeometry(0.08, 0.55, 3);
-    bladeGeo.translate(0, 0.27, 0);
-    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.7 });
-    const grassField = new THREE.InstancedMesh(bladeGeo, bladeMat, grassCount);
-    const dummy = new THREE.Object3D();
-    const grassData = [];
-
-    for (let i = 0; i < grassCount; i++) {
-      const x = (Math.random() - 0.5) * 140;
-      const z = (Math.random() - 0.5) * 140;
-      const scale = 0.7 + Math.random() * 0.9;
-      dummy.position.set(x, 0, z);
-      dummy.scale.set(scale, scale, scale);
-      dummy.rotation.y = Math.random() * Math.PI;
-      dummy.updateMatrix();
-      grassField.setMatrixAt(i, dummy.matrix);
-      grassData.push({ x, z, scale, phase: Math.random() * Math.PI * 2 });
-    }
-    scene.add(grassField);
-
-    function createCat(bodyColor, accentColor) {
-      const group = new THREE.Group();
-      const matBody = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.6 });
-      const matAccent = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.6 });
-
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 1.3), matBody);
-      torso.position.y = 0.65; torso.castShadow = true;
-      group.add(torso);
-
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.68, 0.7), matBody);
-      head.position.set(0, 1.05, -0.65); head.castShadow = true;
-      group.add(head);
-
-      [-0.24, 0.24].forEach(ex => {
-        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 4), matAccent);
-        ear.position.set(ex, 1.5, -0.65);
-        group.add(ear);
-      });
-
-      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9, 8), matAccent);
-      tail.position.set(0, 1.0, 0.75);
-      tail.rotation.x = 0.6;
-      group.add(tail);
-
-      const legs = [];
-      [[-0.25, -0.4], [0.25, -0.4], [-0.25, 0.4], [0.25, 0.4]].forEach(pos => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.45, 0.2), matAccent);
-        leg.position.set(pos[0], 0.22, pos[1]);
-        leg.castShadow = true;
-        group.add(leg);
-        legs.push(leg);
-      });
-
-      return { mesh: group, legs, tail, stunTimer: 0 };
-    }
-
-    const player = createCat(0xf97316, 0xffedd5);
-    scene.add(player.mesh);
-
-    const rivals = [
-      createCat(0x334155, 0x94a3b8),
-      createCat(0xfef08a, 0xca8a04),
-      createCat(0xf8fafc, 0xcbd5e1)
     ];
-    rivals.forEach((r, idx) => {
-      r.mesh.position.set((idx - 1) * 4, 0, -6 - idx * 3);
-      r.angle = 0;
-      scene.add(r.mesh);
-    });
 
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
-    for (let i = 0; i < 35; i++) {
-      const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3.5, 8), trunkMat);
-      trunk.position.y = 1.75; trunk.castShadow = true;
-      const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4, 1), leafMat);
-      leaves.position.y = 4.5; leaves.castShadow = true;
-      tree.add(trunk, leaves);
-      let tx = (Math.random() - 0.5) * 130;
-      let tz = (Math.random() - 0.5) * 130;
-      if (Math.abs(tx) < 8 && Math.abs(tz) < 8) tx += 15;
-      tree.position.set(tx, 0, tz);
-      scene.add(tree);
+    let questions = JSON.parse(localStorage.getItem("me_exam_q")) || defaultQuestions;
+    let knownIds = JSON.parse(localStorage.getItem("me_exam_known")) || [];
+    let onlyUnknown = false;
+    let currentIndex = 0;
+
+    const qCat = document.getElementById("qCat");
+    const qStatus = document.getElementById("qStatus");
+    const qText = document.getElementById("qText");
+    const aText = document.getElementById("aText");
+    const statsText = document.getElementById("statsText");
+    const catFilter = document.getElementById("catFilter");
+
+    function getFiltered() {
+      return questions.filter(item => {
+        const matchCat = catFilter.value === "ALL" || item.cat === catFilter.value;
+        const matchKnown = !onlyUnknown || !knownIds.includes(item.id);
+        return matchCat && matchKnown;
+      });
     }
 
-    const state = {
-      angle: 0, speed: 12, isBoosting: false, boostTimer: 0,
-      turnLeft: false, turnRight: false, score: 0, runCycle: 0
+    function render() {
+      const list = getFiltered();
+      const total = questions.length;
+      const knownCount = knownIds.length;
+      statsText.textContent = `總題數：${total} 題 ｜ 已熟習：${knownCount} 題 ｜ 目前篩選：${list.length} 題`;
+
+      aText.classList.remove("show");
+      if (list.length === 0) {
+        qCat.textContent = "完成";
+        qStatus.textContent = "🎉";
+        qText.textContent = "呢個篩選條件下已經無未熟題目！可以切換分類或關閉「只溫未熟題目」。";
+        aText.textContent = "";
+        return;
+      }
+
+      if (currentIndex >= list.length) currentIndex = 0;
+      const item = list[currentIndex];
+      const isKnown = knownIds.includes(item.id);
+
+      qCat.textContent = item.cat;
+      qStatus.textContent = isKnown ? "✅ 已熟習" : "⚠️ 待加強";
+      qText.textContent = item.q;
+      aText.textContent = item.a;
+    }
+
+    document.getElementById("revealBtn").onclick = () => aText.classList.toggle("show");
+    document.getElementById("nextBtn").onclick = () => { currentIndex++; render(); };
+    document.getElementById("randomBtn").onclick = () => {
+      const list = getFiltered();
+      if (list.length > 1) {
+        let next = Math.floor(Math.random() * list.length);
+        if (next === currentIndex) next = (next + 1) % list.length;
+        currentIndex = next;
+      }
+      render();
     };
-    const traps = [];
 
-    function triggerBoost() {
-      state.isBoosting = true;
-      state.boostTimer = 2.2;
-      document.getElementById('speed-tag').textContent = '速度：⚡ 超級暴衝！';
-      document.getElementById('speed-tag').style.color = '#fbbf24';
-    }
+    document.getElementById("toggleReview").onclick = (e) => {
+      onlyUnknown = !onlyUnknown;
+      e.target.textContent = `只溫未熟題目：${onlyUnknown ? "開" : "關"}`;
+      currentIndex = 0;
+      render();
+    };
 
-    function dropTrap() {
-      const trapGroup = new THREE.Group();
-      const poopMat = new THREE.MeshStandardMaterial({ color: 0x5c2d0c, roughness: 0.4 });
-      const b1 = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.35, 12), poopMat);
-      b1.position.y = 0.17;
-      const b2 = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.3, 12), poopMat);
-      b2.position.y = 0.4;
-      trapGroup.add(b1, b2);
+    catFilter.onchange = () => { currentIndex = 0; render(); };
 
-      const backX = player.mesh.position.x + Math.sin(state.angle) * 1.4;
-      const backZ = player.mesh.position.z + Math.cos(state.angle) * 1.4;
-      trapGroup.position.set(backX, 0, backZ);
-      scene.add(trapGroup);
-      traps.push({ mesh: trapGroup, active: true });
-    }
+    document.getElementById("markKnown").onclick = () => {
+      const list = getFiltered();
+      if (!list.length) return;
+      const id = list[currentIndex].id;
+      if (!knownIds.includes(id)) knownIds.push(id);
+      localStorage.setItem("me_exam_known", JSON.stringify(knownIds));
+      currentIndex++;
+      render();
+    };
 
-    window.addEventListener('keydown', e => {
-      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') state.turnLeft = true;
-      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') state.turnRight = true;
-      if (e.key === ' ') triggerBoost();
-      if (e.key === 'e' || e.key === 'E') dropTrap();
-    });
-    window.addEventListener('keyup', e => {
-請謹慎使用程式碼。
-if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') state.turnLeft = false;
-if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') state.turnRight = false;
-});
-const bindBtn = (id, onDown, onUp) => {
-const el = document.getElementById(id);
-el.addEventListener('pointerdown', e => { e.preventDefault(); onDown(); });
-if (onUp) {
-el.addEventListener('pointerup', e => { e.preventDefault(); onUp(); });
-el.addEventListener('pointerleave', e => { e.preventDefault(); onUp(); });
-}
-};
-bindBtn('btn-left', () => state.turnLeft = true, () => state.turnLeft = false);
-bindBtn('btn-right', () => state.turnRight = true, () => state.turnRight = false);
-bindBtn('btn-boost', triggerBoost);
-bindBtn('btn-trap', dropTrap);
-const clock = new THREE.Clock();
-function animate() {
-requestAnimationFrame(animate);
-const dt = Math.min(clock.getDelta(), 0.05);
-const elapsed = clock.getElapsedTime();
-for (let i = 0; i < grassCount; i += 2) {
-const g = grassData[i];
-dummy.position.set(g.x, 0, g.z);
-dummy.scale.set(g.scale, g.scale, g.scale);
-dummy.rotation.set(Math.sin(elapsed * 2.5 + g.phase) * 0.18, g.phase, 0);
-dummy.updateMatrix();
-grassField.setMatrixAt(i, dummy.matrix);
-}
-grassField.instanceMatrix.needsUpdate = true;
-if (state.turnLeft) state.angle += 2.6 * dt;
-if (state.turnRight) state.angle -= 2.6 * dt;
-if (state.isBoosting) {
-state.boostTimer -= dt;
-if (state.boostTimer <= 0) {
-state.isBoosting = false;
-document.getElementById('speed-tag').textContent = '速度：正常';
-document.getElementById('speed-tag').style.color = '#fff';
-}
-}
-const currentSpeed = state.isBoosting ? 28 : state.speed;
-player.mesh.position.x -= Math.sin(state.angle) * currentSpeed * dt;
-player.mesh.position.z -= Math.cos(state.angle) * currentSpeed * dt;
-player.mesh.rotation.y = state.angle;
-player.mesh.position.x = Math.max(-65, Math.min(65, player.mesh.position.x));
-player.mesh.position.z = Math.max(-65, Math.min(65, player.mesh.position.z));
-state.runCycle += dt * currentSpeed * 1.1;
-const swing = Math.sin(state.runCycle) * 0.7;
-player.legs[0].rotation.x = swing; player.legs[3].rotation.x = swing;
-player.legs[1].rotation.x = -swing; player.legs[2].rotation.x = -swing;
-player.mesh.position.y = Math.abs(Math.cos(state.runCycle)) * 0.12;
-rivals.forEach((r, idx) => {
-if (r.stunTimer > 0) {
-r.stunTimer -= dt;
-r.mesh.rotation.y += 14 * dt;
-return;
-}
-r.angle += Math.sin(elapsed * 0.8 + idx) * 1.2 * dt;
-r.mesh.position.x -= Math.sin(r.angle) * 10 * dt;
-r.mesh.position.z -= Math.cos(r.angle) * 10 * dt;
-if (Math.abs(r.mesh.position.x) > 55 || Math.abs(r.mesh.position.z) > 55) r.angle += Math.PI * 0.5;
-r.mesh.rotation.y = r.angle;
-const rSwing = Math.sin(elapsed * 12 + idx) * 0.6;
-r.legs[0].rotation.x = rSwing; r.legs[3].rotation.x = rSwing;
-r.legs[1].rotation.x = -rSwing; r.legs[2].rotation.x = -rSwing;
-for (let t = traps.length - 1; t >= 0; t--) {
-if (traps[t].active && r.mesh.position.distanceTo(traps[t].mesh.position) < 1.35) {
-r.stunTimer = 2.5;
-traps[t].active = false;
-scene.remove(traps[t].mesh);
-traps.splice(t, 1);
-state.score++;
-document.getElementById('score').textContent = state.score;
-}
-}
-});
-const camDist = state.isBoosting ? 7.8 : 6.2;
-const targetCamX = player.mesh.position.x + Math.sin(state.angle) * camDist;
-const targetCamZ = player.mesh.position.z + Math.cos(state.angle) * camDist;
-camera.position.x += (targetCamX - camera.position.x) * 8 * dt;
-camera.position.z += (targetCamZ - camera.position.z) * 8 * dt;
-camera.position.y = 3.2;
-camera.lookAt(
-player.mesh.position.x - Math.sin(state.angle) * 4,
-1.1,
-player.mesh.position.z - Math.cos(state.angle) * 4
-);
-renderer.render(scene, camera);
-}
-window.addEventListener('resize', () => {
-camera.aspect = window.innerWidth / window.innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(window.innerWidth, window.innerHeight);
-});
-animate();
+    document.getElementById("markUnknown").onclick = () => {
+      const list = getFiltered();
+      if (!list.length) return;
+      const id = list[currentIndex].id;
+      knownIds = knownIds.filter(x => x !== id);
+      localStorage.setItem("me_exam_known", JSON.stringify(knownIds));
+      currentIndex++;
+      render();
+    };
 
+    document.getElementById("addBtn").onclick = () => {
+      const cat = document.getElementById("newCat").value;
+      const q = document.getElementById("newQ").value.trim();
+      const a = document.getElementById("newA").value.trim();
+      if (!q || !a) return alert("請填寫問題同答案！");
+      questions.push({ id: Date.now(), cat, q, a });
+      localStorage.setItem("me_exam_q", JSON.stringify(questions));
+      document.getElementById("newQ").value = "";
+      document.getElementById("newA").value = "";
+      alert("已加入題庫！");
+      render();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(questions, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "marine_engineer_qa_backup.json";
+      a.click();
+    };
+
+    render();
+  </script>
+</body>
+</html>
