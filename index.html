@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -137,7 +136,7 @@ html
             color: #fbbf24;
         }
     </style>
-    <script src="https://cloudflare.com"></script>
+    <script src="https://unpkg.com"></script>
 </head>
 <body>
 
@@ -173,7 +172,7 @@ html
     <script>
         const CONFIG = {
             LANE_WIDTH: 2.6,
-            LANES: [-2.6, 0, 2.6],
+            LANES: new Array(-2.6, 0, 2.6),
             BASE_SPEED: 26,
             MAX_SPEED: 58,
             SPEED_INCREMENT: 0.45,
@@ -221,7 +220,7 @@ html
                 ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4);
             }
 
-            const trackCenters =;
+            const trackCenters = new Array(115, 256, 397);
             ctx.fillStyle = '#451a03';
             for (let y = 0; y < 512; y += 32) {
                 trackCenters.forEach(cx => {
@@ -233,7 +232,7 @@ html
             }
 
             trackCenters.forEach(cx => {
-                [-36, 36].forEach(offset => {
+                new Array(-36, 36).forEach(offset => {
                     ctx.fillStyle = '#94a3b8';
                     ctx.fillRect(cx + offset - 4, 0, 8, 512);
                     ctx.fillStyle = '#e2e8f0';
@@ -288,7 +287,7 @@ html
             canvas.height = 512;
             const ctx = canvas.getContext('2d');
 
-            const wallColors = ['#b45309', '#991b1b', '#374151', '#1e3a8a', '#065f46'];
+            const wallColors = new Array('#b45309', '#991b1b', '#374151', '#1e3a8a', '#065f46');
             ctx.fillStyle = wallColors[Math.floor(Math.random() * wallColors.length)];
             ctx.fillRect(0, 0, 256, 512);
 
@@ -309,8 +308,8 @@ html
             }
 
             ctx.fillStyle = '#ec4899';
-            ctx.beginPath();
 請謹慎使用程式碼。
+ctx.beginPath();
 ctx.arc(70, 475, 25, 0, Math.PI * 2);
 ctx.fill();
 ctx.fillStyle = '#06b6d4';
@@ -397,11 +396,11 @@ const leftLeg = createLimb(0.3, 0.8, 0.32, pantsMat, -0.22, 0.82, true);
 const rightLeg = createLimb(0.3, 0.8, 0.32, pantsMat, 0.22, 0.82, true);
 const trackTexture = createTrackTexture();
 const groundMat = new THREE.MeshStandardMaterial({ map: trackTexture, roughness: 0.85 });
-const trainMaterials = [
+const trainMaterials = new Array(
 new THREE.MeshStandardMaterial({ map: createTrainSideTexture('#ef4444', '#fbbf24'), roughness: 0.3 }),
 new THREE.MeshStandardMaterial({ map: createTrainSideTexture('#3b82f6', '#38bdf8'), roughness: 0.3 }),
 new THREE.MeshStandardMaterial({ map: createTrainSideTexture('#10b981', '#a7f3d0'), roughness: 0.3 })
-];
+);
 const trainRoofMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
 const trainFrontMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 });
 const barrierMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
@@ -415,10 +414,10 @@ emissiveIntensity: 0.35,
 metalness: 0.7,
 roughness: 0.2
 });
-let trackChunks = [];
-let obstacles = [];
-let coinItems = [];
-let particles = [];
+let trackChunks = new Array();
+let obstacles = new Array();
+let coinItems = new Array();
+let particles = new Array();
 function createEnvironmentChunk(zPos, isSafeZone = false) {
 const chunkGroup = new THREE.Group();
 chunkGroup.position.z = zPos;
@@ -427,13 +426,13 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 chunkGroup.add(ground);
 const curbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8 });
-[-5.6, 5.6].forEach(x => {
+new Array(-5.6, 5.6).forEach(x => {
 const curb = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, CONFIG.CHUNK_LENGTH), curbMat);
 curb.position.set(x, 0.2, 0);
 curb.receiveShadow = true;
 chunkGroup.add(curb);
 });
-[-10.5, 10.5].forEach(sideX => {
+new Array(-10.5, 10.5).forEach(sideX => {
 const bHeight = 14 + Math.random() * 14;
 const bDepth = CONFIG.CHUNK_LENGTH - 1.5;
 const bMat = new THREE.MeshStandardMaterial({ map: createBuildingTexture(), roughness: 0.8 });
@@ -456,14 +455,14 @@ const trainWidth = 2.15;
 const trainGroup = new THREE.Group();
 trainGroup.position.set(CONFIG.LANES[laneIndex], 0, zPos);
 const sideMat = trainMaterials[Math.floor(Math.random() * trainMaterials.length)];
-const materials = [
+const materials = new Array(
 sideMat,
 sideMat,
 trainRoofMat,
 trainFrontMat,
 trainFrontMat,
 trainFrontMat
-];
+);
 const body = new THREE.Mesh(new THREE.BoxGeometry(trainWidth, trainHeight, trainLength), materials);
 body.position.y = trainHeight / 2;
 body.castShadow = true;
@@ -475,7 +474,7 @@ new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1 })
 );
 windshield.position.set(0, 2.1, trainLength / 2 + 0.02);
 trainGroup.add(windshield);
-[-0.65, 0.65].forEach(lx => {
+new Array(-0.65, 0.65).forEach(lx => {
 const light = new THREE.Mesh(
 new THREE.CylinderGeometry(0.16, 0.16, 0.1, 12),
 new THREE.MeshBasicMaterial({ color: 0xfef08a })
@@ -497,7 +496,7 @@ halfDepth: trainLength / 2 - 0.3
 function spawnBarrier(laneIndex, zPos, isHighBarrier) {
 const barrierGroup = new THREE.Group();
 barrierGroup.position.set(CONFIG.LANES[laneIndex], 0, zPos);
-[-0.95, 0.95].forEach(px => {
+new Array(-0.95, 0.95).forEach(px => {
 const height = isHighBarrier ? 2.5 : 1.1;
 const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, height, 0.16), barrierStripeMat);
 post.position.set(px, height / 2, 0);
@@ -647,10 +646,10 @@ trackChunks.forEach(c => scene.remove(c));
 obstacles.forEach(o => scene.remove(o.mesh));
 coinItems.forEach(c => scene.remove(c.mesh));
 particles.forEach(p => scene.remove(p));
-trackChunks = [];
-obstacles = [];
-coinItems = [];
-particles = [];
+trackChunks = new Array();
+obstacles = new Array();
+coinItems = new Array();
+particles = new Array();
 score = 0;
 coins = 0;
 currentSpeed = CONFIG.BASE_SPEED;
