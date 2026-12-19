@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ME Oral" />
   <meta name="theme-color" content="#0b1120" />
-  <title>ME Oral 通｜輪機口試離線溫習神器</title>
+  <title>ME Oral Prep | Marine Engineer Exam</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -62,11 +62,11 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
     }
     .icon-btn { cursor: pointer; }
-    select { max-width: 115px; }
+    select { max-width: 120px; }
     .progress-wrap {
       padding: 8px 16px;
       background: var(--bg);
@@ -133,9 +133,9 @@
     }
     .timer-pill.urgent { color: var(--danger); font-weight: 700; }
     .q-title {
-      font-size: 1.16rem;
+      font-size: 1.14rem;
       font-weight: 700;
-      line-height: 1.5;
+      line-height: 1.48;
       color: #ffffff;
     }
     .hint-box {
@@ -176,7 +176,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 11px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -187,7 +187,7 @@
       border: none;
       border-radius: 10px;
       padding: 11px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -202,14 +202,14 @@
       border-left: 3px solid var(--danger);
       padding: 8px 12px;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #fecdd3;
       margin-bottom: 12px;
       line-height: 1.45;
     }
     .ans-body {
-      font-size: 0.96rem;
-      line-height: 1.65;
+      font-size: 0.94rem;
+      line-height: 1.62;
       color: #e2e8f0;
       white-space: pre-line;
       margin-bottom: 14px;
@@ -243,7 +243,7 @@
       border: none;
       border-radius: 12px;
       padding: 11px 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: white;
       cursor: pointer;
@@ -252,7 +252,7 @@
       align-items: center;
       gap: 2px;
     }
-    .rate-btn span { font-size: 0.7rem; opacity: 0.88; font-weight: 500; }
+    .rate-btn span { font-size: 0.68rem; opacity: 0.88; font-weight: 500; }
     .r-hard { background: var(--danger); }
     .r-mid { background: var(--warn); color: #0b1120; }
     .r-easy { background: var(--ok); }
@@ -276,9 +276,10 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
-    .modal-sheet h2 { margin: 0; font-size: 1.08rem; color: var(--accent); }
+    .modal-sheet h2 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+    .sub-label { font-size: 0.8rem; color: var(--muted); margin: 0; }
     input, textarea, .modal-sheet select {
       width: 100%;
       max-width: 100%;
@@ -287,7 +288,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .sheet-row { display: flex; gap: 8px; }
     .list-item {
@@ -304,31 +305,31 @@
       color: var(--accent);
       margin-bottom: 4px;
     }
-    .list-item-q { font-size: 0.9rem; font-weight: 600; color: #f1f5f9; }
+    .list-item-q { font-size: 0.88rem; font-weight: 600; color: #f1f5f9; }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand">⚓ ME Oral 通</div>
+    <div class="brand">⚓ ME Oral Prep</div>
     <div class="header-actions">
       <select id="catSelect">
-        <option value="ALL">全部科目</option>
+        <option value="ALL">All Topics</option>
         <option value="Main Engine">Main Engine</option>
         <option value="Aux & Boiler">Aux & Boiler</option>
         <option value="Electrical">Electrical</option>
         <option value="Safety & MARPOL">Safety & MARPOL</option>
       </select>
-      <button class="icon-btn" id="modeToggle" title="切換抽題模式">🎯 弱點</button>
-      <button class="icon-btn" id="openBrowse" title="搜尋全部題目">🔍</button>
-      <button class="icon-btn" id="openManage" title="新增或備份">➕</button>
+      <button class="icon-btn" id="modeToggle" title="Toggle Study Mode">🎯 Smart</button>
+      <button class="icon-btn" id="openBrowse" title="Search Bank">🔍</button>
+      <button class="icon-btn" id="openManage" title="Add / Bulk Import">➕</button>
     </div>
   </header>
 
   <div class="progress-wrap">
     <div class="stats-row">
-      <span id="statLabel">已穩陣 0 / 0 題</span>
-      <span id="queueLabel">待攻克：0 題</span>
+      <span id="statLabel">Mastered: 0 / 0</span>
+      <span id="queueLabel">To Review: 0</span>
     </div>
     <div class="bar-bg">
       <div class="bar-ok" id="barOk" style="width: 0%"></div>
@@ -340,74 +341,80 @@
     <div class="flashcard">
       <div class="card-meta">
         <span class="badge" id="cardCat">Main Engine</span>
-        <span class="timer-pill" id="timerBtn" title="點擊重置計時">⏱️ 00:00</span>
+        <span class="timer-pill" id="timerBtn" title="Tap to reset timer">⏱️ 00:00</span>
       </div>
 
-      <div class="q-title" id="cardQ">載入題目中...</div>
+      <div class="q-title" id="cardQ">Loading question...</div>
 
       <div class="hint-box" id="hintBox">
-        <div class="hint-label">💡 口試關鍵字提示（試用呢幾個英文詞組織句子）：</div>
+        <div class="hint-label">💡 Key Terms (Try building your answer around these):</div>
         <div class="keywords" id="kwContainer"></div>
       </div>
 
       <div class="mid-controls">
-        <button class="btn-outline" id="btnHint">💡 關鍵字提示</button>
-        <button class="btn-reveal" id="btnReveal">👀 核對標準答案</button>
+        <button class="btn-outline" id="btnHint">💡 Keywords</button>
+        <button class="btn-reveal" id="btnReveal">👀 Show Answer</button>
       </div>
 
       <div class="answer-section" id="ansSection">
         <div class="critical-box" id="criticalBox"></div>
         <div class="ans-body" id="cardA"></div>
         <div class="note-box">
-          <label for="userNote">📝 我嘅口試補充筆記（自動離線儲存）：</label>
-          <textarea id="userNote" rows="2" placeholder="寫低考官可能追問嘅細節、船上實際位置或自己易漏重點..."></textarea>
+          <textarea id="userNote" rows="2" placeholder="Jot down surveyor follow-up traps, ship-specific locations, or memory hooks..."></textarea>
         </div>
       </div>
     </div>
   </main>
+
   <footer>
-    <button class="rate-btn r-hard" id="rateHard">❌ 唔識答<span>好快再出</span></button>
-    <button class="rate-btn r-mid" id="rateMid">⚠️ 唔夠順<span>稍後重溫</span></button>
-    <button class="rate-btn r-easy" id="rateEasy">✅ 穩陣過關<span>減少出現</span></button>
+    <button class="rate-btn r-hard" id="rateHard">❌ Missed<span>Repeat soon</span></button>
+    <button class="rate-btn r-mid" id="rateMid">⚠️ Hesitant<span>Review later</span></button>
+    <button class="rate-btn r-easy" id="rateEasy">✅ Confident<span>Show less</span></button>
   </footer>
 
   <div class="modal" id="manageModal">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>➕ 新增題目 / 備份還原</h2>
+        <h2>➕ Add Questions / Backup</h2>
         <button class="icon-btn" id="closeManage">✕</button>
       </div>
 
       <select id="inCat">
-        <option value="Main Engine">Main Engine 主機</option>
-        <option value="Aux & Boiler">Aux & Boiler 輔機與鍋爐</option>
-        <option value="Electrical">Electrical 電機與自動化</option>
-        <option value="Safety & MARPOL">Safety & MARPOL 安全與防污</option>
+        <option value="Main Engine">Main Engine</option>
+        <option value="Aux & Boiler">Aux & Boiler</option>
+        <option value="Electrical">Electrical</option>
+        <option value="Safety & MARPOL">Safety & MARPOL</option>
       </select>
-      <input id="inQ" placeholder="考官問題（例如：Purifier 跑油（Overflow）有咩常見原因？）" />
-      <input id="inKw" placeholder="英文關鍵字（用逗號分隔，例如：Gravity disc, Water seal, Sludge）" />
-      <input id="inCrit" placeholder="考官紅線 / 必講安全重點（可留空）" />
-      <textarea id="inA" rows="4" placeholder="標準答題重點（建議分點寫步驟同數值）"></textarea>
 
-      <button class="btn-reveal" id="saveQBtn">💾 儲存新題目</button>
+      <input id="inQ" placeholder="Surveyor Question (e.g., Causes of purifier overflow?)" />
+      <input id="inKw" placeholder="Keywords (comma separated, e.g., Gravity disc, Water seal)" />
+      <input id="inCrit" placeholder="Surveyor Red Line / Safety Rule (Optional)" />
+      <textarea id="inA" rows="3" placeholder="Standard Answer Points..."></textarea>
+      <button class="btn-reveal" id="saveQBtn">💾 Save Single Question</button>
 
+      <hr style="border:0; border-top:1px solid var(--border); width:100%;">
+      <h2>⚡ Bulk Quick-Add (Plain Text)</h2>
+      <p class="sub-label">Paste multiple Q&As below using <b>Q:</b> and <b>A:</b> (appends to selected category above without overwriting):</p>
+      <textarea id="bulkText" rows="4" placeholder="Q: What is the flash point of marine fuel oil?&#10;A: Minimum 60°C for general machinery spaces under SOLAS.&#10;&#10;Q: Next question...&#10;A: Next answer..."></textarea>
+      <button class="btn-outline" id="bulkAddBtn">⚡ Append All Q&As</button>
+
+      <hr style="border:0; border-top:1px solid var(--border); width:100%;">
       <div class="sheet-row">
-        <button class="btn-outline" id="exportJson">⬇️ 匯出備份 (JSON)</button>
-        <button class="btn-outline" id="importJsonBtn">⬆️ 貼上 JSON 匯入</button>
+        <button class="btn-outline" id="exportJson">⬇️ Export Backup</button>
+        <button class="btn-outline" id="importJsonBtn">⬆️ Import JSON</button>
       </div>
-
-      <textarea id="importArea" rows="3" style="display:none;" placeholder="將之前匯出嘅 JSON 內容貼喺呢度..."></textarea>
-      <button class="btn-reveal" id="confirmImport" style="display:none;">確認覆蓋匯入</button>
+      <textarea id="importArea" rows="3" style="display:none;" placeholder="Paste backup JSON here..."></textarea>
+      <button class="btn-reveal" id="confirmImport" style="display:none;">Confirm Overwrite Import</button>
     </div>
   </div>
 
   <div class="modal" id="browseModal">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>🔍 題庫總覽（點擊直接跳去該題）</h2>
+        <h2>🔍 Question Bank (Tap to jump)</h2>
         <button class="icon-btn" id="closeBrowse">✕</button>
       </div>
-      <input id="searchInput" placeholder="輸入關鍵字搜尋題目或答案（例如：15 ppm、CO2、Boiler）..." />
+      <input id="searchInput" placeholder="Search keyword (e.g., Scavenge, 15 ppm, Paralleling)..." />
       <div id="browseList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
@@ -417,63 +424,63 @@
       {
         id: 101,
         cat: "Main Engine",
-        q: "主機發生 Scavenge Fire（掃氣箱著火）有咩徵兆？應該點樣逐步處理？",
+        q: "What are the indications of a Main Engine Scavenge Fire, and what actions will you take?",
         kw: ["Scavenge temp ↑", "Turbocharger surging", "Slow down", "Cut off fuel", "Cylinder oil ↑", "CO2 / Steam"],
-        crit: "考官紅線：嚴禁喺掃氣箱未冷卻前打開掃氣箱道門（Scavenge door），否則新鮮空氣湧入會引發劇烈爆燃！",
-        a: "【徵兆】\n1. 掃氣箱溫度（Scavenge air temp）及該缸排氣溫度急升。\n2. 增壓器（Turbocharger）出現喘振（Surging）及轉速異常。\n3. 煙囪冒黑煙，掃氣箱放殘管（Drain）冒火花或熱氣。\n\n【處理步驟】\n1. 立即通知駕駛台（Bridge）減速（Slow down）並報告輪機長（C/E）。\n2. 切斷該缸燃油（Cut off fuel）並加大該缸氣缸油注油量。\n3. 關閉掃氣箱放殘閥，檢查固定滅火系統（CO2 / Steam / Water mist）準備就緒。\n4. 若火勢受控，減速維持運轉直至溫度回落；若失控則停車（Stop engine）、關通風、撤離人員後施放滅火劑。\n5. 徹底冷卻後先可開門檢查活塞環、缸套及 Stuffing box。"
+        crit: "RED LINE: Never open scavenge space doors before the engine has cooled down—fresh air entry will cause a severe explosion!",
+        a: "【Indications】\n1. Sudden rise in scavenge air temperature and exhaust gas temperature of the affected cylinder.\n2. Turbocharger surging and irregular RPM.\n3. Black smoke from funnel; sparks or hot gas from scavenge drains.\n\n【Actions】\n1. Inform Bridge immediately to slow down and notify Chief Engineer.\n2. Cut off fuel to the affected cylinder and increase cylinder lube oil feed rate.\n3. Close scavenge drains and stand by fixed firefighting system (CO2 / Steam / Water mist).\n4. If controlled, run at reduced speed until temp drops; if out of control, stop engine, shut ventilation, evacuate, and release extinguishing medium.\n5. After cooling completely, inspect piston rings, liner, and stuffing box."
       },
       {
         id: 102,
         cat: "Main Engine",
-        q: "航行期間主機滑油壓力突然急跌（Main L.O. Pressure Low），你點處理？",
+        q: "Main Engine Lub Oil pressure drops suddenly while underway. What is your immediate response?",
         kw: ["Standby pump", "Slow down / Stop", "Sump level", "Filter diff pressure", "Crankcase inspection"],
-        crit: "考官紅線：滑油失壓會喺幾十秒內燒毀主軸承（Main Bearing），Auto Slowdown/Shutdown 絕對唔可以隨便 Override！",
-        a: "1. 確認備用滑油泵（Standby L.O. Pump）有冇自動啟動；如無，立即手動啟動。\n2. 配合主機減速或停車（視乎油壓有冇恢復）。\n3. 檢查循環櫃（L.O. Sump Tank）油位有冇急降（漏油）、滑油濾器壓差（Filter ΔP）係咪過高阻塞。\n4. 若油壓無恢復而停車，需等待冷卻後打開曲軸箱門檢查軸承溫度及有冇金屬碎屑（White metal）。"
+        crit: "RED LINE: Loss of L.O. pressure destroys main bearings within seconds. Never override automatic slowdown/shutdown!",
+        a: "1. Check if standby L.O. pump auto-started; if not, start it manually immediately.\n2. Slow down or stop the main engine depending on pressure recovery.\n3. Check L.O. sump tank level for sudden drop (leakage) and check L.O. filter differential pressure (ΔP) for clogging.\n4. If stopped due to loss of pressure, allow cooling before opening crankcase doors to inspect bearings and check for white metal debris."
       },
       {
         id: 103,
         cat: "Aux & Boiler",
-        q: "輔鍋爐（Auxiliary Boiler）點火前有咩安全檢查？點解必須做 Pre-purge？",
+        q: "What safety checks are required before firing an Auxiliary Boiler, and why is pre-purge mandatory?",
         kw: ["Blow down gauge glass", "Fuel temp & pressure", "FD Fan", "Damper open", "Furnace explosion"],
-        crit: "考官紅線：水位計必須做 Blow-down 測試排除「假水位（False water level）」，乾燒鍋爐極度危險。",
-        a: "【點火前檢查】\n1. 吹洗水位計（Blow down gauge glass）確認真實水位正常。\n2. 檢查燃油溫度、壓力及霧化風／蒸汽壓力達標。\n3. 確認煙道擋板（Damper）全開、安全閥無卡死。\n\n【Pre-purge（預吹掃）目的】\n• 啟動鼓風機（FD Fan）將爐膛內可能積聚嘅未燃燒油氣徹底吹走，防止點火瞬間發生爐膛爆炸（Furnace explosion）。"
+        crit: "RED LINE: Always blow down the water level gauge glass to eliminate false water level readings.",
+        a: "【Pre-firing Checks】\n1. Blow down gauge glasses to verify true water level.\n2. Verify fuel oil temperature, pressure, and atomizing air/steam pressure.\n3. Ensure uptake damper is fully open and safety valves are free.\n\n【Purpose of Pre-purge】\n• Runs the Forced Draft (FD) fan to clear any unburnt fuel vapors from the furnace, preventing a furnace explosion upon ignition."
       },
       {
         id: 104,
         cat: "Aux & Boiler",
-        q: "Steering Gear（舵機）液壓系統失去控制，點樣切換到機艙應急操舵（Emergency Steering）？",
+        q: "Remote steering control from the Bridge fails. How do you change over to Emergency Steering?",
         kw: ["Bridge comms", "Trick wheel", "Solenoid bypass", "Rudder angle indicator", "Changeover switch"],
-        crit: "考官紅線：全程必須與駕駛台保持無間斷通訊（Sound-powered phone / UHF），並對照舵角指示器（Rudder Angle Indicator）。",
-        a: "1. 立即通知駕駛台（Bridge），建立直接通訊（聲力電話／對講機）。\n2. 去到舵機房（Steering Gear Room），將控制模式由 Remote（駕駛台）切換去 Local（機艙就地控制）。\n3. 啟動備用液壓泵（Standby Hydraulic Pump）。\n4. 使用手動操舵輪（Trick Wheel）或直接按動電磁閥（Solenoid Valve）手動推桿，根據駕駛台指令及舵角指示器（Rudder Angle Indicator）控制舵角。"
+        crit: "RED LINE: Maintain continuous direct communication with the Bridge (sound-powered phone/UHF) and monitor the rudder angle indicator.",
+        a: "1. Inform Bridge immediately and establish direct communication.\n2. Proceed to Steering Gear Room and switch control mode from Remote (Bridge) to Local.\n3. Start the standby hydraulic power unit.\n4. Operate the manual trick wheel or push the solenoid valve manual override pins according to Bridge helm orders while watching the local Rudder Angle Indicator."
       },
       {
         id: 105,
         cat: "Electrical",
-        q: "兩部發電機手動並車（Manual Paralleling）需要滿足邊四個條件？點樣睇同步表（Synchroscope）合閘？",
+        q: "What are the four conditions for manually paralleling two alternators, and when do you close the ACB?",
         kw: ["Same Voltage", "Same Frequency", "Phase Sequence", "In Phase", "11 o'clock position"],
-        crit: "考官紅線：切忌喺同步表指針指向 6 點鐘（完全反相 180°）時合閘，否則會產生巨大短路電流損毀發電機同主配電板！",
-        a: "【四個並車條件】\n1. 電壓相等（Same Voltage）。\n2. 頻率相等（Same Frequency）。\n3. 相序一致（Same Phase Sequence）。\n4. 相位角相同（In Phase）。\n\n【合閘時機】\n• 調整待並機轉速（Governor），令同步表指針順時針（Clockwise）緩慢轉動（代表待並機頻率略高 0.1–0.2 Hz）。\n• 當指針轉到 11 點鐘位置（12 點前少許）按下合閘掣（ACB Close），抵銷斷路器機械延遲，令指針剛好喺 12 點重合並立即承擔部分負載。"
+        crit: "RED LINE: Never close the breaker at the 6 o'clock position (180° out of phase)—it causes severe short-circuit currents and equipment damage!",
+        a: "【Four Conditions】\n1. Same Voltage.\n2. Same Frequency.\n3. Same Phase Sequence.\n4. In Phase (zero phase angle difference).\n\n【Breaker Closing Timing】\n• Adjust incoming generator governor so the synchroscope pointer rotates slowly clockwise (incoming frequency slightly higher by ~0.1–0.2 Hz).\n• Close the ACB just before the 12 o'clock position (around 11 o'clock) to compensate for breaker closing delay, then share kW load evenly."
       },
       {
         id: 106,
         cat: "Safety & MARPOL",
-        q: "Oily Water Separator (OWS) 嘅法定排放標準係幾多？15 ppm 報警時有咩自動動作？",
+        q: "What is the statutory discharge limit for an Oily Water Separator (OWS), and what happens when the 15 ppm alarm triggers?",
         kw: ["MARPOL Annex I", "15 ppm", "3-way solenoid valve", "Bilge holding tank", "ORB record"],
-        crit: "考官紅線：嚴禁用淡水稀釋（Dilution）或者改裝管路 Bypass 15 ppm 監測器，屬嚴重刑事違法行為。",
-        a: "【排放標準】\n• 根據 MARPOL Annex I，任何海域排放經處理機艙艙底水，含油量不得超過 15 ppm，且船舶必須處於航行中（En route）。\n\n【15 ppm 報警自動動作】\n1. 15 ppm Bilge Alarm 觸發聲光報警。\n2. 氣動／電動三通閥（3-way stopping valve）自動切換，將水導回 Bilge Holding Tank（停止舷外排放）。\n3. Oil Content Meter 自動記錄超標時間同狀態。"
+        crit: "RED LINE: Never dilute samples with fresh water or bypass the 15 ppm monitor—this is a serious criminal offense under MARPOL.",
+        a: "【Discharge Standard】\n• Under MARPOL Annex I, overboard discharge of processed machinery space bilge water must not exceed 15 ppm oil content, and the ship must be en route.\n\n【Automatic Actions at 15 ppm Alarm】\n1. Audible and visual alarm activates.\n2. Automatic stopping device (3-way solenoid valve) diverts effluent back to the Bilge Holding Tank, stopping overboard discharge.\n3. Oil Content Meter logs the alarm event and valve status."
       },
       {
         id: 107,
         cat: "Safety & MARPOL",
-        q: "機艙發生大火需要施放固定式 CO2 滅火系統，施放前有咩關鍵確認步驟？",
+        q: "A major engine room fire requires releasing fixed CO2. What critical checks must be completed prior to release?",
         kw: ["Master authority", "Headcount / Evacuation", "Stop ventilation & fuel", "Close fire dampers", "85% within 2 mins"],
-        crit: "考官紅線：CO2 會令人窒息死亡！必須先得到船長（Master）指令，並 100% 點齊人數確認機艙無人先可以拉掣。",
-        a: "1. 獲得船長（Master）明確授權施放 CO2。\n2. 啟動機艙 CO2 預警警報（警報響起時人員必須立即撤離）。\n3. 切斷機艙所有通風機（Ventilation fans）、燃油泵（Fuel pumps）並關閉速閉閥（Quick Closing Valves）。\n4. 關閉所有防火擋板（Fire dampers）、天窗（Skylights）及水密門，確保機艙密封。\n5. 點齊所有機艙人員（Headcount），確認無人留守。\n6. 打開 CO2 控制箱門（觸發警報及自動停風機），先開總閥（Master valve）再開氣瓶組閥，確保 2 分鐘內釋放至少 85% 氣體。"
+        crit: "RED LINE: CO2 is lethal! Obtain Master's explicit order and complete a 100% headcount confirming all personnel are out before release.",
+        a: "1. Obtain explicit authorization from the Master.\n2. Sound the CO2 pre-discharge alarm so all personnel evacuate immediately.\n3. Stop all engine room ventilation fans, fuel pumps, and trip Quick Closing Valves.\n4. Close all fire dampers, skylights, and watertight doors to seal the space.\n5. Conduct a complete headcount of all engine room crew.\n6. Open CO2 release cabinet (triggers alarm/fan trip), open master valve first, then cylinder bank valves (85% gas discharged within 2 minutes)."
       }
     ];
-    let bank = JSON.parse(localStorage.getItem("me_v3_bank")) || defaultBank;
-    let mastery = JSON.parse(localStorage.getItem("me_v3_mastery")) || {};
-    let notes = JSON.parse(localStorage.getItem("me_v3_notes")) || {};
+    let bank = JSON.parse(localStorage.getItem("me_en_bank")) || defaultBank;
+    let mastery = JSON.parse(localStorage.getItem("me_en_mastery")) || {};
+    let notes = JSON.parse(localStorage.getItem("me_en_notes")) || {};
     let smartMode = true;
     let currentCard = null;
     let seconds = 0;
@@ -514,8 +521,8 @@
         if (lv === 2) okCount++;
         else if (lv === 1) warnCount++;
       });
-      document.getElementById("statLabel").textContent = `已穩陣 ${okCount} / ${total} 題`;
-      document.getElementById("queueLabel").textContent = `待加強：${total - okCount} 題`;
+      document.getElementById("statLabel").textContent = `Mastered: ${okCount} / ${total}`;
+      document.getElementById("queueLabel").textContent = `To Review: ${total - okCount}`;
       document.getElementById("barOk").style.width = total ? `${(okCount / total) * 100}%` : "0%";
       document.getElementById("barWarn").style.width = total ? `${(warnCount / total) * 100}%` : "0%";
     }
@@ -547,7 +554,7 @@
     function renderCard() {
       if (!currentCard) return;
       const lv = mastery[currentCard.id] || 0;
-      const statusTag = lv === 2 ? "✅ 已穩陣" : (lv === 1 ? "⚠️ 唔夠順" : "🆕 待攻克");
+      const statusTag = lv === 2 ? "✅ Confident" : (lv === 1 ? "⚠️ Hesitant" : "🆕 New / Missed");
       cardCat.textContent = `${currentCard.cat} ｜ ${statusTag}`;
       cardQ.textContent = currentCard.q;
 
@@ -576,7 +583,7 @@
     userNote.oninput = () => {
       if (!currentCard) return;
       notes[currentCard.id] = userNote.value;
-      localStorage.setItem("me_v3_notes", JSON.stringify(notes));
+      localStorage.setItem("me_en_notes", JSON.stringify(notes));
     };
 
     document.getElementById("btnHint").onclick = () => hintBox.classList.toggle("show");
@@ -585,7 +592,7 @@
     function rateCurrent(level) {
       if (!currentCard) return;
       mastery[currentCard.id] = level;
-      localStorage.setItem("me_v3_mastery", JSON.stringify(mastery));
+      localStorage.setItem("me_en_mastery", JSON.stringify(mastery));
       pickNextCard();
     }
 
@@ -595,7 +602,7 @@
 
     document.getElementById("modeToggle").onclick = (e) => {
       smartMode = !smartMode;
-      e.target.textContent = smartMode ? "🎯 弱點" : "🔁 順序";
+      e.target.textContent = smartMode ? "🎯 Smart" : "🔁 Order";
       pickNextCard();
     };
     catSelect.onchange = pickNextCard;
@@ -624,17 +631,48 @@
       const kw = document.getElementById("inKw").value.split(",").map(s => s.trim()).filter(Boolean);
       const crit = document.getElementById("inCrit").value.trim();
       const a = document.getElementById("inA").value.trim();
-      if (!q || !a) return alert("請至少填寫問題同標準答案！");
+      if (!q || !a) return alert("Please enter both Question and Answer!");
 
       bank.push({ id: Date.now(), cat, q, kw, crit, a });
-      localStorage.setItem("me_v3_bank", JSON.stringify(bank));
+      localStorage.setItem("me_en_bank", JSON.stringify(bank));
       document.getElementById("inQ").value = "";
       document.getElementById("inKw").value = "";
       document.getElementById("inCrit").value = "";
       document.getElementById("inA").value = "";
       manageModal.classList.remove("open");
       updateProgress();
-      alert("已加入題庫！");
+      alert("Question added!");
+    };
+
+    document.getElementById("bulkAddBtn").onclick = () => {
+      const cat = document.getElementById("inCat").value;
+      const raw = document.getElementById("bulkText").value.trim();
+      if (!raw) return alert("Please paste Q&A text first!");
+
+      const blocks = raw.split(/\n\s*\n/);
+      let added = 0;
+      blocks.forEach((block, i) => {
+        const qMatch = block.match(/Q:\s*([\s\S]*?)(?=\nA:|$)/i);
+        const aMatch = block.match(/A:\s*([\s\S]*)/i);
+        if (qMatch && aMatch) {
+          bank.push({
+            id: Date.now() + i,
+            cat,
+            q: qMatch[1].trim(),
+            kw: [],
+            crit: "",
+            a: aMatch[1].trim()
+          });
+          added++;
+        }
+      });
+
+      if (added === 0) return alert("No valid Q: / A: pairs found. Check formatting.");
+      localStorage.setItem("me_en_bank", JSON.stringify(bank));
+      document.getElementById("bulkText").value = "";
+      manageModal.classList.remove("open");
+      updateProgress();
+      alert(`Successfully added ${added} questions to ${cat}!`);
     };
 
     document.getElementById("exportJson").onclick = () => {
@@ -642,7 +680,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "ME_Oral_QuestionBank.json";
+      link.download = "ME_Oral_English_Backup.json";
       link.click();
     };
 
@@ -656,12 +694,12 @@
         const parsed = JSON.parse(document.getElementById("importArea").value);
         if (!Array.isArray(parsed)) throw new Error();
         bank = parsed;
-        localStorage.setItem("me_v3_bank", JSON.stringify(bank));
+        localStorage.setItem("me_en_bank", JSON.stringify(bank));
         manageModal.classList.remove("open");
         pickNextCard();
-        alert(`成功匯入 ${bank.length} 條題目！`);
+        alert(`Imported ${bank.length} questions!`);
       } catch {
-        alert("JSON 格式唔正確，請檢查清楚再貼上。");
+        alert("Invalid JSON format.");
       }
     };
 
@@ -681,7 +719,7 @@
         const badge = lv === 2 ? "✅" : (lv === 1 ? "⚠️" : "🆕");
         const div = document.createElement("div");
         div.className = "list-item";
-        div.innerHTML = `<div class="list-item-top"><span>${badge} ${item.cat}</span><span>點擊溫習 →</span></div><div class="list-item-q">${item.q}</div>`;
+        div.innerHTML = `<div class="list-item-top"><span>${badge} ${item.cat}</span><span>Tap to practice →</span></div><div class="list-item-q">${item.q}</div>`;
         div.onclick = () => {
           currentCard = item;
           browseModal.classList.remove("open");
