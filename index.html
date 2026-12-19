@@ -1,821 +1,613 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D Subway Runner - WebGL 跑酷原型</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        body {
-            overflow: hidden;
-            background-color: #87CEEB;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            touch-action: none;
-        }
-        #ui-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px;
-        }
-        .hud-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-        .score-box {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(6px);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 16px;
-            padding: 10px 20px;
-            color: #fff;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-        }
-        .score-label {
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #94a3b8;
-        }
-        .score-value {
-            font-size: 28px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            color: #38bdf8;
-        }
-        .coin-value {
-            color: #fbbf24;
-        }
-        #overlay-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(5px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            pointer-events: auto;
-            z-index: 10;
-        }
-        .card {
-            background: linear-gradient(145deg, #1e293b, #0f172a);
-            border: 3px solid #38bdf8;
-            border-radius: 24px;
-            padding: 36px 44px;
-            text-align: center;
-            color: white;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            max-width: 90%;
-            width: 400px;
-        }
-        h1 {
-            font-size: 34px;
-            font-weight: 900;
-            margin-bottom: 8px;
-            background: linear-gradient(to right, #38bdf8, #818cf8, #f472b6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 1px;
-        }
-        p.subtitle {
-            color: #cbd5e1;
-            font-size: 15px;
-            margin-bottom: 24px;
-            line-height: 1.5;
-        }
-        .controls-hint {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 24px;
-            font-size: 13px;
-            color: #e2e8f0;
-            line-height: 1.6;
-        }
-        .btn-start {
-            background: linear-gradient(135deg, #f59e0b, #ea580c);
-            color: white;
-            border: none;
-            border-radius: 50px;
-            padding: 16px 40px;
-            font-size: 20px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 6px 0 #9a3412, 0 12px 24px rgba(234, 88, 12, 0.4);
-            transition: transform 0.1s, box-shadow 0.1s;
-            letter-spacing: 1px;
-        }
-        .btn-start:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #9a3412, 0 6px 12px rgba(234, 88, 12, 0.4);
-        }
-        #final-stats {
-            display: none;
-            margin-bottom: 20px;
-            font-size: 18px;
-        }
-        #final-stats span {
-            font-weight: 800;
-            color: #fbbf24;
-        }
-    </style>
-    <script src="https://unpkg.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D 開放世界探索</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #1a2634; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #canvas-container { width: 100%; height: 100%; position: relative; }
+    
+    /* 準星 */
+    #crosshair {
+      position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
+      background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(0, 0, 0, 0.5);
+      border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
+    }
+
+    /* 開始與說明介面 */
+    #overlay {
+      position: absolute; inset: 0; background: rgba(12, 18, 26, 0.78);
+      backdrop-filter: blur(8px); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #fff; z-index: 20;
+      text-align: center; padding: 24px;
+    }
+    #overlay h1 { font-size: 28px; margin-bottom: 12px; letter-spacing: 1px; }
+    #overlay p { font-size: 15px; color: #cbd5e1; max-width: 440px; line-height: 1.6; margin-bottom: 24px; }
+    #start-btn {
+      padding: 14px 36px; font-size: 18px; font-weight: 600; color: #0f172a;
+      background: #38bdf8; border: none; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35); transition: transform 0.15s;
+    }
+    #start-btn:active { transform: scale(0.96); }
+
+    /* 狀態列 */
+    #hud {
+      position: absolute; top: 14px; left: 14px; color: #fff;
+      background: rgba(15, 23, 42, 0.55); padding: 10px 14px; border-radius: 10px;
+      font-size: 13px; line-height: 1.5; pointer-events: none; z-index: 10;
+      backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* 手機/平板虛擬搖桿與按鈕 */
+    #mobile-controls {
+      position: absolute; inset: 0; pointer-events: none; z-index: 15; display: none;
+    }
+    #joystick-zone {
+      position: absolute; bottom: 30px; left: 30px; width: 120px; height: 120px;
+      background: rgba(255, 255, 255, 0.12); border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%; pointer-events: auto; touch-action: none;
+    }
+    #joystick-knob {
+      position: absolute; top: 35px; left: 35px; width: 46px; height: 46px;
+      background: rgba(255, 255, 255, 0.65); border-radius: 50%; pointer-events: none;
+    }
+    #jump-btn, #sprint-btn {
+      position: absolute; right: 30px; width: 68px; height: 68px;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35); color: #fff;
+      font-size: 15px; font-weight: bold; display: flex; align-items: center;
+      justify-content: center; pointer-events: auto; touch-action: none;
+    }
+    #jump-btn { bottom: 35px; }
+    #sprint-btn { bottom: 118px; width: 56px; height: 56px; font-size: 13px; }
+    #look-zone {
+      position: absolute; top: 0; right: 0; width: 55%; height: 100%;
+      pointer-events: auto; touch-action: none;
+    }
+  </style>
 </head>
 <body>
+  <div id="canvas-container"></div>
+  <div id="crosshair"></div>
 
-    <div id="ui-layer">
-        <div class="hud-top">
-            <div class="score-box">
-                <div class="score-label">分數 SCORE</div>
-                <div class="score-value" id="score-display">000000</div>
-            </div>
-            <div class="score-box">
-                <div class="score-label">金幣 COINS</div>
-                <div class="score-value coin-value" id="coin-display">0</div>
-            </div>
-        </div>
-    </div>
+  <div id="hud">
+    <div><strong>開放世界場景</strong></div>
+    <div id="coords">座標: X 0.0 | Z 0.0</div>
+    <div style="color:#94a3b8; font-size:12px; margin-top:4px;">電腦: WASD 移動 / 空白鍵跳躍 / Shift 奔跑 / 滑鼠轉向<br>手機平板: 左下搖桿移動 / 右側滑動轉向</div>
+  </div>
 
-    <div id="overlay-screen">
-        <div class="card">
-            <h1 id="title-text">SUBWAY 3D</h1>
-            <p class="subtitle" id="desc-text">閃避迎面而來的列車與路障，收集金幣並挑戰最高時速！</p>
-            <div id="final-stats">
-                最終得分：<span id="final-score">0</span><br>
-                收集金幣：<span id="final-coins">0</span>
-            </div>
-            <div class="controls-hint">
-                💻 <b>電腦操作</b>：方向鍵 ← → 換道 / ↑ 跳躍 / ↓ 滑行<br>
-                📱 <b>手機操作</b>：上下左右滑動螢幕
-            </div>
-            <button class="btn-start" id="start-btn">開始奔跑</button>
-        </div>
-    </div>
+  <div id="overlay">
+    <h1>3D 開放世界探索</h1>
+    <p>包含即時動態光影、自然起伏地形、古城遺跡、巨石陣與真實碰撞障礙物。支援電腦鍵盤滑鼠及手機／平板觸控操作。</p>
+    <button id="start-btn">進入世界</button>
+  </div>
 
-    <script>
-        const CONFIG = {
-            LANE_WIDTH: 2.6,
-            LANES: new Array(-2.6, 0, 2.6),
-            BASE_SPEED: 26,
-            MAX_SPEED: 58,
-            SPEED_INCREMENT: 0.45,
-            JUMP_HEIGHT: 3.4,
-            JUMP_DURATION: 0.62,
-            SLIDE_DURATION: 0.65,
-            LANE_SWITCH_SPEED: 14,
-            CHUNK_LENGTH: 30,
-            VISIBLE_CHUNKS: 7
-        };
+  <div id="mobile-controls">
+    <div id="look-zone"></div>
+    <div id="joystick-zone"><div id="joystick-knob"></div></div>
+    <div id="sprint-btn">奔跑</div>
+    <div id="jump-btn">跳躍</div>
+  </div>
 
-        let gameState = 'MENU';
-        let score = 0;
-        let coins = 0;
-        let currentSpeed = CONFIG.BASE_SPEED;
-        let clock = new THREE.Clock();
+  <!-- 引入 Three.js -->
+  <script src="https://cloudflare.com"></script>
+  <script>
+    // ==========================================
+    // 1. 程序化高擬真紋理生成器 (無需外部圖片)
+    // ==========================================
+    function createProceduralTexture(type) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
 
-        const playerState = {
-            currentLane: 1,
-            targetX: 0,
-            x: 0,
-            y: 0,
-            isJumping: false,
-            jumpTimer: 0,
-            isSliding: false,
-            slideTimer: 0,
-            runCycle: 0,
-            bufferedAction: null,
-            bufferTimer: 0
-        };
-
-        let cameraShake = 0;
-
-        function createTrackTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(0, 0, 512, 512);
-
-            for (let i = 0; i < 4000; i++) {
-                ctx.fillStyle = Math.random() > 0.5 ? '#334155' : '#64748b';
-                ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4);
-            }
-
-            const trackCenters = new Array(115, 256, 397);
-            ctx.fillStyle = '#451a03';
-            for (let y = 0; y < 512; y += 32) {
-                trackCenters.forEach(cx => {
-                    ctx.fillRect(cx - 55, y + 6, 110, 16);
-                    ctx.fillStyle = '#78350f';
-                    ctx.fillRect(cx - 52, y + 8, 104, 4);
-                    ctx.fillStyle = '#451a03';
-                });
-            }
-
-            trackCenters.forEach(cx => {
-                new Array(-36, 36).forEach(offset => {
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.fillRect(cx + offset - 4, 0, 8, 512);
-                    ctx.fillStyle = '#e2e8f0';
-                    ctx.fillRect(cx + offset - 1, 0, 3, 512);
-                });
-            });
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(1, 2);
-            return tex;
+      if (type === 'grass') {
+        ctx.fillStyle = '#3b5e2b';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 28000; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          const shade = Math.random();
+          ctx.fillStyle = shade > 0.6 ? '#4a7337' : (shade > 0.3 ? '#2f4d21' : '#586935');
+          ctx.fillRect(x, y, 2, 4);
         }
-
-        function createTrainSideTexture(mainColor, stripeColor) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = mainColor;
-            ctx.fillRect(0, 0, 512, 256);
-
-            ctx.fillStyle = stripeColor;
-            ctx.fillRect(0, 140, 512, 36);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 134, 512, 6);
-            ctx.fillRect(0, 176, 512, 6);
-
-            for (let x = 35; x < 470; x += 115) {
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(x, 35, 85, 75);
-
-                ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
-                ctx.beginPath();
-                ctx.moveTo(x + 10, 105);
-                ctx.lineTo(x + 35, 40);
-                ctx.lineTo(x + 55, 40);
-                ctx.lineTo(x + 30, 105);
-                ctx.fill();
-            }
-
-            ctx.fillStyle = 'rgba(0,0,0,0.35)';
-            ctx.fillRect(0, 215, 512, 41);
-
-            return new THREE.CanvasTexture(canvas);
+      } else if (type === 'stone') {
+        ctx.fillStyle = '#6e7378';
+        ctx.fillRect(0, 0, 512, 512);
+        // 岩石雜訊與裂紋
+        for (let i = 0; i < 18000; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          const v = Math.floor(85 + Math.random() * 55);
+          ctx.fillStyle = `rgb(${v},${v},${v + 4})`;
+          ctx.fillRect(x, y, 3, 3);
         }
+        ctx.strokeStyle = 'rgba(30,32,35,0.45)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 18; i++) {
+          ctx.beginPath();
+          let cx = Math.random() * 512, cy = Math.random() * 512;
+          ctx.moveTo(cx, cy);
+          for (let j = 0; j < 6; j++) {
+            cx += (Math.random() - 0.5) * 60;
+            cy += (Math.random() - 0.5) * 60;
+            ctx.lineTo(cx, cy);
+          }
+          ctx.stroke();
+        }
+      } else if (type === 'wood') {
+        ctx.fillStyle = '#5c3c24';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 2) {
+          const wave = Math.sin(y * 0.08) * 12;
+          ctx.fillStyle = (y % 6 === 0) ? '#462b18' : '#6b472b';
+          ctx.fillRect(0, y, 512, 2);
+          ctx.fillStyle = 'rgba(30,15,5,0.15)';
+          ctx.fillRect(128 + wave, y, 40, 2);
+        }
+      } else if (type === 'brick') {
+        ctx.fillStyle = '#7c766e';
+        ctx.fillRect(0, 0, 512, 512);
+        const rows = 8, cols = 4;
+        const bh = 512 / rows, bw = 512 / cols;
+        for (let r = 0; r < rows; r++) {
+          const offset = (r % 2) * (bw / 2);
+          for (let c = -1; c <= cols; c++) {
+            const shade = 115 + Math.floor(Math.random() * 35);
+            ctx.fillStyle = `rgb(${shade + 10}, ${shade + 4}, ${shade - 5})`;
+            ctx.fillRect(c * bw + offset + 3, r * bh + 3, bw - 6, bh - 6);
+          }
+        }
+      }
 
-        function createBuildingTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
 
-            const wallColors = new Array('#b45309', '#991b1b', '#374151', '#1e3a8a', '#065f46');
-            ctx.fillStyle = wallColors[Math.floor(Math.random() * wallColors.length)];
-            ctx.fillRect(0, 0, 256, 512);
+    const grassTex = createProceduralTexture('grass');
+    grassTex.repeat.set(45, 45);
+    const stoneTex = createProceduralTexture('stone');
+    const woodTex = createProceduralTexture('wood');
+    const brickTex = createProceduralTexture('brick');
+    brickTex.repeat.set(2, 2);
 
-            ctx.fillStyle = 'rgba(0,0,0,0.15)';
-            for (let y = 0; y < 512; y += 16) {
-                ctx.fillRect(0, y, 256, 2);
-            }
+    // ==========================================
+    // 2. 初始化場景、相機與真實光影渲染器
+    // ==========================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8bb8e8);
+    scene.fog = new THREE.FogExp2(0x8bb8e8, 0.0085);
 
-            for (let y = 30; y < 440; y += 64) {
-                for (let x = 28; x < 210; x += 72) {
-                    const isLit = Math.random() > 0.4;
-                    ctx.fillStyle = isLit ? '#fef08a' : '#1e293b';
-                    ctx.fillRect(x, y, 44, 42);
-                    ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(x, y, 44, 42);
-                }
-            }
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 300);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-            ctx.fillStyle = '#ec4899';
+    // 自然天光與太陽方向光（帶陰影）
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3f5232, 0.65);
+    hemiLight.position.set(0, 50, 0);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.35);
+    sunLight.position.set(60, 95, 45);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 240;
+    const d = 85;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // 遠方太陽視覺光球
+    const sunSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(6, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfffbeb })
+    );
+    sunSphere.position.copy(sunLight.position).multiplyScalar(1.8);
+    scene.add(sunSphere);
+
+    // ==========================================
+    // 3. 自然起伏地形與碰撞箱陣列
+    // ==========================================
+    const colliders = []; // 儲存所有可碰撞障礙物 { minX, maxX, minY, maxY, minZ, maxZ }
+
+    function getTerrainHeight(x, z) {
+      // 平緩山丘與谷地演算法，中心出生點附近保持平坦
+      const distFromCenter = Math.hypot(x, z);
+      const flatFactor = Math.min(1, Math.max(0, (distFromCenter - 8) / 18));
+      const h = (Math.sin(x * 0.04) * Math.cos(z * 0.04) * 3.2 + Math.sin(x * 0.09 + z * 0.07) * 1.1) * flatFactor;
+      return h;
+    }
+
+    const groundGeo = new THREE.PlaneGeometry(320, 320, 128, 128);
+    groundGeo.rotateX(-Math.PI / 2);
+    const posAttr = groundGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+      posAttr.setY(i, getTerrainHeight(x, z));
+    }
+    groundGeo.computeVertexNormals();
+
+    const groundMat = new THREE.MeshStandardMaterial({
+      map: grassTex,
+      roughness: 0.92,
+      metalness: 0.02
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
 請謹慎使用程式碼。
-ctx.beginPath();
-ctx.arc(70, 475, 25, 0, Math.PI * 2);
-ctx.fill();
-ctx.fillStyle = '#06b6d4';
-ctx.fillRect(110, 455, 110, 35);
-return new THREE.CanvasTexture(canvas);
-}
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x7dd3fc);
-scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0075);
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
-camera.position.set(0, 5.2, 8.8);
-camera.lookAt(0, 1.8, -12);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 0.85);
-hemiLight.position.set(0, 50, 0);
-scene.add(hemiLight);
-const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.1);
-dirLight.position.set(18, 35, 20);
-dirLight.castShadow = true;
-dirLight.shadow.mapSize.width = 2048;
-dirLight.shadow.mapSize.height = 2048;
-dirLight.shadow.camera.near = 5;
-dirLight.shadow.camera.far = 120;
-const d = 25;
-dirLight.shadow.camera.left = -d;
-dirLight.shadow.camera.right = d;
-dirLight.shadow.camera.top = d;
-dirLight.shadow.camera.bottom = -d;
-scene.add(dirLight);
-const playerGroup = new THREE.Group();
-scene.add(playerGroup);
-const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.6 });
-const hoodieMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 });
-const vestMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
-const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-const capMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 });
-const characterRig = new THREE.Group();
-playerGroup.add(characterRig);
-const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.45), vestMat);
-torso.position.y = 1.25;
-torso.castShadow = true;
-characterRig.add(torso);
-const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.25), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
-backpack.position.set(0, 1.28, 0.32);
-backpack.castShadow = true;
-characterRig.add(backpack);
-const headGroup = new THREE.Group();
-headGroup.position.set(0, 1.98, 0);
-const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), skinMat);
-head.castShadow = true;
-headGroup.add(head);
-const cap = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 0.62), capMat);
-cap.position.set(0, 0.24, 0.02);
-headGroup.add(cap);
-const visor = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 0.28), capMat);
-visor.position.set(0, 0.16, -0.35);
-headGroup.add(visor);
-characterRig.add(headGroup);
-function createLimb(w, h, d, mat, x, y, hasShoe = false) {
-const pivot = new THREE.Group();
-pivot.position.set(x, y, 0);
-const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-mesh.position.y = -h / 2;
-mesh.castShadow = true;
-pivot.add(mesh);
-if (hasShoe) {
-const shoe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.22, d + 0.22), shoeMat);
-shoe.position.set(0, -h + 0.05, -0.08);
-shoe.castShadow = true;
-pivot.add(shoe);
-}
-characterRig.add(pivot);
-return pivot;
-}
-const leftArm = createLimb(0.24, 0.72, 0.24, hoodieMat, -0.52, 1.65);
-const rightArm = createLimb(0.24, 0.72, 0.24, hoodieMat, 0.52, 1.65);
-const leftLeg = createLimb(0.3, 0.8, 0.32, pantsMat, -0.22, 0.82, true);
-const rightLeg = createLimb(0.3, 0.8, 0.32, pantsMat, 0.22, 0.82, true);
-const trackTexture = createTrackTexture();
-const groundMat = new THREE.MeshStandardMaterial({ map: trackTexture, roughness: 0.85 });
-const trainMaterials = new Array(
-new THREE.MeshStandardMaterial({ map: createTrainSideTexture('#ef4444', '#fbbf24'), roughness: 0.3 }),
-new THREE.MeshStandardMaterial({ map: createTrainSideTexture('#3b82f6', '#38bdf8'), roughness: 0.3 }),
-new THREE.MeshStandardMaterial({ map: createTrainSideTexture('#10b981', '#a7f3d0'), roughness: 0.3 })
-);
-const trainRoofMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
-const trainFrontMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 });
-const barrierMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
-const barrierStripeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-const coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.14, 16);
-coinGeo.rotateX(Math.PI / 2);
-const coinMat = new THREE.MeshStandardMaterial({
-color: 0xfbbf24,
-emissive: 0xd97706,
-emissiveIntensity: 0.35,
-metalness: 0.7,
-roughness: 0.2
-});
-let trackChunks = new Array();
-let obstacles = new Array();
-let coinItems = new Array();
-let particles = new Array();
-function createEnvironmentChunk(zPos, isSafeZone = false) {
-const chunkGroup = new THREE.Group();
-chunkGroup.position.z = zPos;
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(10.5, CONFIG.CHUNK_LENGTH), groundMat);
-ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
-chunkGroup.add(ground);
-const curbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8 });
-new Array(-5.6, 5.6).forEach(x => {
-const curb = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, CONFIG.CHUNK_LENGTH), curbMat);
-curb.position.set(x, 0.2, 0);
-curb.receiveShadow = true;
-chunkGroup.add(curb);
-});
-new Array(-10.5, 10.5).forEach(sideX => {
-const bHeight = 14 + Math.random() * 14;
-const bDepth = CONFIG.CHUNK_LENGTH - 1.5;
-const bMat = new THREE.MeshStandardMaterial({ map: createBuildingTexture(), roughness: 0.8 });
-const building = new THREE.Mesh(new THREE.BoxGeometry(8.5, bHeight, bDepth), bMat);
-building.position.set(sideX, bHeight / 2, 0);
-building.castShadow = true;
-building.receiveShadow = true;
-chunkGroup.add(building);
-});
-scene.add(chunkGroup);
-trackChunks.push(chunkGroup);
-if (!isSafeZone) {
-populateObstaclesAndCoins(zPos);
+scene.add(ground);
+// 註冊長方體碰撞箱輔助函式
+function addBoxCollider(mesh, w, h, d) {
+const box = {
+minX: mesh.position.x - w / 2,
+maxX: mesh.position.x + w / 2,
+minY: mesh.position.y - h / 2,
+maxY: mesh.position.y + h / 2,
+minZ: mesh.position.z - d / 2,
+maxZ: mesh.position.z + d / 2
+};
+colliders.push(box);
 }
+// ==========================================
+// 4. 建立寫實場景障礙物（遺跡、巨石、樹木、木箱）
+// ==========================================
+const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, metalness: 0.08 });
+const brickMat = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.88, metalness: 0.05 });
+const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78, metalness: 0.05 });
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.85 });
+// A. 古城石牆與石柱遺跡
+function createRuinWall(x, z, w, h, d, rotY = 0) {
+const y = getTerrainHeight(x, z) + h / 2 - 0.2;
+const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), brickMat);
+wall.position.set(x, y, z);
+wall.rotation.y = rotY;
+wall.castShadow = true;
+wall.receiveShadow = true;
+scene.add(wall);
+if (rotY === 0) addBoxCollider(wall, w, h, d);
 }
-function spawnTrain(laneIndex, zPos) {
-const trainLength = 13.5;
-const trainHeight = 3.1;
-const trainWidth = 2.15;
-const trainGroup = new THREE.Group();
-trainGroup.position.set(CONFIG.LANES[laneIndex], 0, zPos);
-const sideMat = trainMaterials[Math.floor(Math.random() * trainMaterials.length)];
-const materials = new Array(
-sideMat,
-sideMat,
-trainRoofMat,
-trainFrontMat,
-trainFrontMat,
-trainFrontMat
+// 遺跡廣場建築群
+createRuinWall(0, -18, 14, 4.5, 1.4);
+createRuinWall(-9, -11, 1.4, 3.8, 12);
+createRuinWall(9, -11, 1.4, 3.8, 12);
+// 可攀爬的階梯石台
+createRuinWall(-4, -14, 3.2, 0.8, 3.2);
+createRuinWall(-4, -15.8, 3.2, 1.6, 2.2);
+createRuinWall(0, -15.8, 4.5, 2.3, 2.2);
+// 石柱陣
+const pillarPositions = [
+[-6, -6], [6, -6], [-6, -24], [6, -24], [18, 8], [24, 8], [18, 16], [24, 16]
+];
+pillarPositions.forEach(([px, pz]) => {
+const h = 5 + Math.random() * 2;
+const py = getTerrainHeight(px, pz) + h / 2 - 0.2;
+const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, h, 12), stoneMat);
+pillar.position.set(px, py, pz);
+pillar.castShadow = true;
+pillar.receiveShadow = true;
+scene.add(pillar);
+addBoxCollider(pillar, 1.3, h, 1.3);
+});
+// B. 不規則風化巨石（帶碰撞）
+for (let i = 0; i < 42; i++) {
+const angle = Math.random() * Math.PI * 2;
+const dist = 10 + Math.random() * 110;
+const rx = Math.cos(angle) * dist;
+const rz = Math.sin(angle) * dist;
+const scaleX = 1.2 + Math.random() * 2.8;
+const scaleY = 0.9 + Math.random() * 2.2;
+const scaleZ = 1.2 + Math.random() * 2.8;
+const rockGeo = new THREE.DodecahedronGeometry(1, 1);
+// 輕微扭曲頂點令石頭更自然
+const rPos = rockGeo.attributes.position;
+for (let j = 0; j < rPos.count; j++) {
+rPos.setXYZ(
+j,
+rPos.getX(j) * (0.85 + Math.random() * 0.3),
+rPos.getY(j) * (0.85 + Math.random() * 0.3),
+rPos.getZ(j) * (0.85 + Math.random() * 0.3)
 );
-const body = new THREE.Mesh(new THREE.BoxGeometry(trainWidth, trainHeight, trainLength), materials);
-body.position.y = trainHeight / 2;
-body.castShadow = true;
-body.receiveShadow = true;
-trainGroup.add(body);
-const windshield = new THREE.Mesh(
-new THREE.BoxGeometry(1.75, 0.9, 0.1),
-new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1 })
-);
-windshield.position.set(0, 2.1, trainLength / 2 + 0.02);
-trainGroup.add(windshield);
-new Array(-0.65, 0.65).forEach(lx => {
-const light = new THREE.Mesh(
-new THREE.CylinderGeometry(0.16, 0.16, 0.1, 12),
-new THREE.MeshBasicMaterial({ color: 0xfef08a })
-);
-light.rotation.x = Math.PI / 2;
-light.position.set(lx, 0.85, trainLength / 2 + 0.03);
-trainGroup.add(light);
+}
+rockGeo.computeVertexNormals();
+const rock = new THREE.Mesh(rockGeo, stoneMat);
+rock.scale.set(scaleX, scaleY, scaleZ);
+const ry = getTerrainHeight(rx, rz) + scaleY * 0.55;
+rock.position.set(rx, ry, rz);
+rock.castShadow = true;
+rock.receiveShadow = true;
+scene.add(rock);
+addBoxCollider(rock, scaleX * 1.5, scaleY * 1.5, scaleZ * 1.5);
+}
+// C. 寫實松樹與闊葉樹（樹幹帶碰撞）
+function createTree(tx, tz) {
+const ty = getTerrainHeight(tx, tz);
+const trunkH = 3.2 + Math.random() * 1.5;
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, trunkH, 8), woodMat);
+trunk.position.set(tx, ty + trunkH / 2 - 0.1, tz);
+trunk.castShadow = true;
+trunk.receiveShadow = true;
+scene.add(trunk);
+addBoxCollider(trunk, 0.75, trunkH, 0.75);
+// 多層樹冠
+for (let layer = 0; layer < 3; layer++) {
+const crownR = 2.4 - layer * 0.55;
+const crownH = 2.6 - layer * 0.3;
+const crown = new THREE.Mesh(new THREE.ConeGeometry(crownR, crownH, 9), leafMat);
+crown.position.set(tx, ty + trunkH + layer * 1.25, tz);
+crown.castShadow = true;
+crown.receiveShadow = true;
+scene.add(crown);
+}
+}
+for (let i = 0; i < 65; i++) {
+const angle = Math.random() * Math.PI * 2;
+const dist = 14 + Math.random() * 120;
+const tx = Math.cos(angle) * dist;
+const tz = Math.sin(angle) * dist;
+// 避開中心遺跡區
+if (Math.abs(tx) < 12 && tz > -26 && tz < 5) continue;
+createTree(tx, tz);
+}
+// D. 補給木箱堆（可跳上去當踏腳石）
+const crates = [
+[4, 2, 1.2], [5.3, 2, 1.2], [4.6, 2, 1.2, 1.2],
+[-5, 4, 1.4], [-6.5, 4.5, 1.0], [12, -4, 1.5]
+];
+crates.forEach(([cx, cz, size, extraY = 0]) => {
+const cy = getTerrainHeight(cx, cz) + size / 2 + extraY;
+const crate = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), woodMat);
+crate.position.set(cx, cy, cz);
+crate.castShadow = true;
+crate.receiveShadow = true;
+scene.add(crate);
+addBoxCollider(crate, size, size, size);
 });
-scene.add(trainGroup);
-obstacles.push({
-mesh: trainGroup,
-lane: laneIndex,
-type: 'TRAIN',
-minY: 0,
-maxY: trainHeight,
-halfDepth: trainLength / 2 - 0.3
-});
-}
-function spawnBarrier(laneIndex, zPos, isHighBarrier) {
-const barrierGroup = new THREE.Group();
-barrierGroup.position.set(CONFIG.LANES[laneIndex], 0, zPos);
-new Array(-0.95, 0.95).forEach(px => {
-const height = isHighBarrier ? 2.5 : 1.1;
-const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, height, 0.16), barrierStripeMat);
-post.position.set(px, height / 2, 0);
-post.castShadow = true;
-barrierGroup.add(post);
-});
-if (isHighBarrier) {
-const board = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.95, 0.22), barrierMat);
-board.position.set(0, 1.95, 0);
-board.castShadow = true;
-barrierGroup.add(board);
-scene.add(barrierGroup);
-obstacles.push({
-mesh: barrierGroup,
-lane: laneIndex,
-type: 'HIGH_BARRIER',
-minY: 1.35,
-maxY: 2.5,
-halfDepth: 0.35
-});
-} else {
-const board = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 0.22), barrierMat);
-board.position.set(0, 0.75, 0);
-board.castShadow = true;
-barrierGroup.add(board);
-scene.add(barrierGroup);
-obstacles.push({
-mesh: barrierGroup,
-lane: laneIndex,
-type: 'LOW_BARRIER',
-minY: 0,
-maxY: 1.15,
-halfDepth: 0.35
-});
-}
-}
-function spawnCoinLine(laneIndex, startZ, count, isArc = false) {
-for (let i = 0; i < count; i++) {
-const coin = new THREE.Mesh(coinGeo, coinMat);
-const z = startZ - i * 2.2;
-let y = 0.95;
-if (isArc) {
-const t = i / (count - 1);
-y = 0.95 + Math.sin(t * Math.PI) * 2.4;
-}
-coin.position.set(CONFIG.LANES[laneIndex], y, z);
-coin.castShadow = true;
-scene.add(coin);
-coinItems.push({ mesh: coin, lane: laneIndex, collected: false });
-}
-}
-function populateObstaclesAndCoins(chunkZ) {
-const safeLane = Math.floor(Math.random() * 3);
-for (let lane = 0; lane < 3; lane++) {
-const zOffset = chunkZ + (Math.random() * 8 - 4);
-if (lane === safeLane) {
-if (Math.random() > 0.3) {
-spawnCoinLine(lane, zOffset + 4, 5, false);
-}
-continue;
-}
-const rand = Math.random();
-if (rand < 0.45) {
-spawnTrain(lane, zOffset);
-} else if (rand < 0.72) {
-spawnBarrier(lane, zOffset, false);
-spawnCoinLine(lane, zOffset + 4.4, 5, true);
-} else if (rand < 0.92) {
-spawnBarrier(lane, zOffset, true);
-spawnCoinLine(lane, zOffset + 4.4, 5, false);
-}
-}
-}
-function spawnParticles(pos, color, count = 16) {
-const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
-const mat = new THREE.MeshBasicMaterial({ color: color });
-for (let i = 0; i < count; i++) {
-const p = new THREE.Mesh(geo, mat);
-p.position.copy(pos);
-p.userData.vel = new THREE.Vector3(
-(Math.random() - 0.5) * 10,
-Math.random() * 8 + 2,
-(Math.random() - 0.5) * 10
-);
-p.userData.life = 0.6;
-scene.add(p);
-particles.push(p);
-}
-}
-function handleAction(action) {
-if (gameState !== 'PLAYING') return;
-if (action === 'LEFT') {
-if (playerState.currentLane > 0) {
-playerState.currentLane--;
-playerState.targetX = CONFIG.LANES[playerState.currentLane];
-}
-} else if (action === 'RIGHT') {
-if (playerState.currentLane < 2) {
-playerState.currentLane++;
-playerState.targetX = CONFIG.LANES[playerState.currentLane];
-}
-} else if (action === 'JUMP') {
-if (!playerState.isJumping) {
-playerState.isJumping = true;
-playerState.jumpTimer = 0;
-playerState.isSliding = false;
-} else {
-playerState.bufferedAction = 'JUMP';
-playerState.bufferTimer = 0.22;
-}
-} else if (action === 'SLIDE') {
-if (playerState.isJumping) {
-playerState.jumpTimer = Math.max(playerState.jumpTimer, CONFIG.JUMP_DURATION * 0.72);
-playerState.bufferedAction = 'SLIDE';
-playerState.bufferTimer = 0.3;
-} else if (!playerState.isSliding) {
-playerState.isSliding = true;
-playerState.slideTimer = 0;
-}
-}
-}
+// ==========================================
+// 5. 玩家第一身物理移動與碰撞檢測系統
+// ==========================================
+const player = {
+pos: new THREE.Vector3(0, 2, 6),
+vel: new THREE.Vector3(0, 0, 0),
+radius: 0.45,
+height: 1.75,
+yaw: 0,
+pitch: 0,
+onGround: false,
+sprint: false
+};
+const keys = {};
 window.addEventListener('keydown', (e) => {
-if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') handleAction('LEFT');
-if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') handleAction('RIGHT');
-if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') handleAction('JUMP');
-if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') handleAction('SLIDE');
+keys[e.code] = true;
+if (e.code === 'Space' && player.onGround) {
+player.vel.y = 8.2;
+player.onGround = false;
+}
 });
-let touchStartX = 0;
-let touchStartY = 0;
-window.addEventListener('touchstart', (e) => {
-touchStartX = e.touches[0].clientX;
-touchStartY = e.touches[0].clientY;
-}, { passive: false });
-window.addEventListener('touchend', (e) => {
-if (gameState !== 'PLAYING') return;
-const dx = e.changedTouches[0].clientX - touchStartX;
-const dy = e.changedTouches[0].clientY - touchStartY;
-if (Math.abs(dx) < 25 && Math.abs(dy) < 25) return;
-if (Math.abs(dx) > Math.abs(dy)) {
-handleAction(dx > 0 ? 'RIGHT' : 'LEFT');
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+// 滑鼠視角控制（Pointer Lock）
+const overlay = document.getElementById('overlay');
+const startBtn = document.getElementById('start-btn');
+const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+startBtn.addEventListener('click', () => {
+overlay.style.display = 'none';
+if (isTouchDevice) {
+document.getElementById('mobile-controls').style.display = 'block';
 } else {
-handleAction(dy < 0 ? 'JUMP' : 'SLIDE');
+renderer.domElement.requestPointerLock();
 }
 });
-function resetGame() {
-trackChunks.forEach(c => scene.remove(c));
-obstacles.forEach(o => scene.remove(o.mesh));
-coinItems.forEach(c => scene.remove(c.mesh));
-particles.forEach(p => scene.remove(p));
-trackChunks = new Array();
-obstacles = new Array();
-coinItems = new Array();
-particles = new Array();
-score = 0;
-coins = 0;
-currentSpeed = CONFIG.BASE_SPEED;
-playerState.currentLane = 1;
-playerState.targetX = 0;
-playerState.x = 0;
-playerState.y = 0;
-playerState.isJumping = false;
-playerState.isSliding = false;
-playerState.bufferedAction = null;
-playerGroup.position.set(0, 0, 0);
-characterRig.rotation.set(0, 0, 0);
-characterRig.scale.set(1, 1, 1);
-for (let i = 0; i < CONFIG.VISIBLE_CHUNKS; i++) {
-createEnvironmentChunk(-i * CONFIG.CHUNK_LENGTH, i < 2);
+document.addEventListener('pointerlockchange', () => {
+if (!isTouchDevice && document.pointerLockElement !== renderer.domElement) {
+overlay.style.display = 'flex';
+startBtn.textContent = '繼續探索';
 }
-document.getElementById('score-display').textContent = '000000';
-document.getElementById('coin-display').textContent = '0';
-document.getElementById('overlay-screen').style.display = 'none';
-gameState = 'PLAYING';
-clock.getDelta();
+});
+document.addEventListener('mousemove', (e) => {
+if (document.pointerLockElement === renderer.domElement) {
+player.yaw -= e.movementX * 0.0022;
+player.pitch -= e.movementY * 0.0022;
+player.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, player.pitch));
 }
-document.getElementById('start-btn').addEventListener('click', resetGame);
-function triggerGameOver() {
-gameState = 'GAMEOVER';
-cameraShake = 0.65;
-spawnParticles(new THREE.Vector3(playerState.x, playerState.y + 1, 0), 0xef4444, 28);
-setTimeout(() => {
-document.getElementById('title-text').textContent = '撞車了！';
-document.getElementById('desc-text').style.display = 'none';
-document.getElementById('final-stats').style.display = 'block';
-document.getElementById('final-score').textContent = Math.floor(score);
-document.getElementById('final-coins').textContent = coins;
-document.getElementById('start-btn').textContent = '再玩一次';
-document.getElementById('overlay-screen').style.display = 'flex';
-}, 650);
+});
+// 手機／平板觸控搖桿與滑動視角
+let joyVec = { x: 0, y: 0 };
+const joyZone = document.getElementById('joystick-zone');
+const joyKnob = document.getElementById('joystick-knob');
+let joyTouchId = null;
+joyZone.addEventListener('touchstart', (e) => {
+e.preventDefault();
+const t = e.changedTouches[0];
+joyTouchId = t.identifier;
+updateJoystick(t);
+}, { passive: false });
+joyZone.addEventListener('touchmove', (e) => {
+e.preventDefault();
+for (let t of e.changedTouches) {
+if (t.identifier === joyTouchId) updateJoystick(t);
 }
+}, { passive: false });
+const resetJoystick = () => {
+joyTouchId = null;
+joyVec = { x: 0, y: 0 };
+joyKnob.style.transform = translate(0px, 0px);
+};
+joyZone.addEventListener('touchend', resetJoystick);
+joyZone.addEventListener('touchcancel', resetJoystick);
+function updateJoystick(touch) {
+const rect = joyZone.getBoundingClientRect();
+const cx = rect.left + rect.width / 2;
+const cy = rect.top + rect.height / 2;
+let dx = touch.clientX - cx;
+let dy = touch.clientY - cy;
+const maxR = 38;
+const dist = Math.hypot(dx, dy);
+if (dist > maxR) {
+dx = (dx / dist) * maxR;
+dy = (dy / dist) * maxR;
+}
+joyKnob.style.transform = translate(${dx}px, ${dy}px);
+joyVec.x = dx / maxR;
+joyVec.y = dy / maxR;
+}
+// 觸控視角轉向
+const lookZone = document.getElementById('look-zone');
+let lastLookX = 0, lastLookY = 0, lookTouchId = null;
+lookZone.addEventListener('touchstart', (e) => {
+const t = e.changedTouches[0];
+lookTouchId = t.identifier;
+lastLookX = t.clientX;
+lastLookY = t.clientY;
+}, { passive: true });
+lookZone.addEventListener('touchmove', (e) => {
+for (let t of e.changedTouches) {
+if (t.identifier === lookTouchId) {
+const dx = t.clientX - lastLookX;
+const dy = t.clientY - lastLookY;
+lastLookX = t.clientX;
+lastLookY = t.clientY;
+player.yaw -= dx * 0.0055;
+player.pitch -= dy * 0.0055;
+player.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, player.pitch));
+}
+}
+}, { passive: true });
+document.getElementById('jump-btn').addEventListener('touchstart', (e) => {
+e.preventDefault();
+if (player.onGround) {
+player.vel.y = 8.2;
+player.onGround = false;
+}
+});
+const sprintBtn = document.getElementById('sprint-btn');
+sprintBtn.addEventListener('touchstart', (e) => { e.preventDefault(); player.sprint = true; sprintBtn.style.background = 'rgba(56,189,248,0.5)'; });
+sprintBtn.addEventListener('touchend', () => { player.sprint = false; sprintBtn.style.background = 'rgba(255,255,255,0.18)'; });
+// AABB 碰撞檢測與滑動處理
+function resolveCollisions(oldPos, newPos) {
+const r = player.radius;
+const footY = newPos.y - player.height;
+const headY = newPos.y + 0.15;
+for (let b of colliders) {
+// 檢查高度是否重疊
+if (headY > b.minY && footY < b.maxY - 0.08) {
+// 檢查水平 X 與 Z 是否重疊
+if (newPos.x + r > b.minX && newPos.x - r < b.maxX &&
+newPos.z + r > b.minZ && newPos.z - r < b.maxZ) {
+// 判斷從哪個方向撞入並推回
+const overlapLeft = (newPos.x + r) - b.minX;
+const overlapRight = b.maxX - (newPos.x - r);
+const overlapFront = (newPos.z + r) - b.minZ;
+const overlapBack = b.maxZ - (newPos.z - r);
+const minOverlap = Math.min(overlapLeft, overlapRight, overlapFront, overlapBack);
+if (minOverlap === overlapLeft) newPos.x = b.minX - r;
+else if (minOverlap === overlapRight) newPos.x = b.maxX + r;
+else if (minOverlap === overlapFront) newPos.z = b.minZ - r;
+else if (minOverlap === overlapBack) newPos.z = b.maxZ + r;
+}
+}
+}
+}
+function getFloorHeightAt(x, z, currentFootY) {
+let floorY = getTerrainHeight(x, z);
+const r = player.radius * 0.85;
+for (let b of colliders) {
+if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) {
+// 如果玩家腳底在障礙物頂部附近或上方，則可站立在障礙物上
+if (currentFootY >= b.maxY - 0.45 && b.maxY > floorY) {
+floorY = b.maxY;
+}
+}
+}
+return floorY;
+}
+// ==========================================
+// 6. 主遊戲迴圈
+// ==========================================
+const clock = new THREE.Clock();
+const coordsEl = document.getElementById('coords');
+let walkBobTimer = 0;
 function animate() {
 requestAnimationFrame(animate);
 const dt = Math.min(clock.getDelta(), 0.05);
-for (let i = particles.length - 1; i >= 0; i--) {
-const p = particles[i];
-p.position.addScaledVector(p.userData.vel, dt);
-p.userData.vel.y -= 25 * dt;
-p.userData.life -= dt;
-p.scale.setScalar(Math.max(0, p.userData.life * 1.5));
-if (p.userData.life <= 0) {
-scene.remove(p);
-particles.splice(i, 1);
+// 計算移動輸入
+let forwardInput = 0;
+let rightInput = 0;
+if (keys['KeyW'] || keys['ArrowUp']) forwardInput += 1;
+if (keys['KeyS'] || keys['ArrowDown']) forwardInput -= 1;
+if (keys['KeyD'] || keys['ArrowRight']) rightInput += 1;
+if (keys['KeyA'] || keys['ArrowLeft']) rightInput -= 1;
+if (Math.abs(joyVec.x) > 0.05 || Math.abs(joyVec.y) > 0.05) {
+forwardInput = -joyVec.y;
+rightInput = joyVec.x;
 }
-}
-if (gameState === 'PLAYING') {
-currentSpeed = Math.min(CONFIG.MAX_SPEED, currentSpeed + CONFIG.SPEED_INCREMENT * dt);
-const moveDist = currentSpeed * dt;
-score += moveDist * 1.5;
-document.getElementById('score-display').textContent = Math.floor(score).toString().padStart(6, '0');
-const prevX = playerState.x;
-playerState.x += (playerState.targetX - playerState.x) * Math.min(1, CONFIG.LANE_SWITCH_SPEED * dt);
-const leanAngle = (prevX - playerState.x) * 1.8;
-if (playerState.isJumping) {
-playerState.jumpTimer += dt;
-const progress = playerState.jumpTimer / CONFIG.JUMP_DURATION;
-if (progress >= 1) {
-playerState.isJumping = false;
-playerState.y = 0;
-if (playerState.bufferedAction && playerState.bufferTimer > 0) {
-const act = playerState.bufferedAction;
-playerState.bufferedAction = null;
-handleAction(act);
-}
+const isSprinting = keys['ShiftLeft'] || keys['ShiftRight'] || player.sprint;
+const moveSpeed = isSprinting ? 11.5 : 6.2;
+// 根據視角計算水平前進與側移向量
+const sinY = Math.sin(player.yaw);
+const cosY = Math.cos(player.yaw);
+const moveX = (-sinY * forwardInput + cosY * rightInput);
+const moveZ = (-cosY * forwardInput - sinY * rightInput);
+const moveLen = Math.hypot(moveX, moveZ);
+if (moveLen > 0) {
+const normX = moveX / Math.max(1, moveLen);
+const normZ = moveZ / Math.max(1, moveLen);
+player.vel.x = normX * moveSpeed;
+player.vel.z = normZ * moveSpeed;
 } else {
-playerState.y = Math.sin(progress * Math.PI) * CONFIG.JUMP_HEIGHT;
+player.vel.x *= 0.8;
+player.vel.z *= 0.8;
 }
-}
-if (playerState.isSliding) {
-playerState.slideTimer += dt;
-if (playerState.slideTimer >= CONFIG.SLIDE_DURATION) {
-playerState.isSliding = false;
-}
-}
-if (playerState.bufferTimer > 0) {
-playerState.bufferTimer -= dt;
-}
-playerGroup.position.set(playerState.x, playerState.y, 0);
-characterRig.rotation.z = leanAngle;
-if (playerState.isSliding) {
-characterRig.scale.set(1.05, 0.48, 1.05);
-characterRig.rotation.x = -0.6;
-} else if (playerState.isJumping) {
-characterRig.scale.set(1, 1, 1);
-characterRig.rotation.x = 0.2;
-leftArm.rotation.x = -2.4;
-rightArm.rotation.x = -2.4;
-leftLeg.rotation.x = 0.7;
-rightLeg.rotation.x = -0.5;
+// 重力計算
+player.vel.y -= 21.0 * dt;
+const oldPos = player.pos.clone();
+const nextPos = player.pos.clone();
+nextPos.x += player.vel.x * dt;
+nextPos.z += player.vel.z * dt;
+// 世界邊界限制
+nextPos.x = Math.max(-145, Math.min(145, nextPos.x));
+nextPos.z = Math.max(-145, Math.min(145, nextPos.z));
+// 水平障礙物碰撞
+resolveCollisions(oldPos, nextPos);
+// 垂直地面與障礙物頂部落地檢測
+nextPos.y += player.vel.y * dt;
+const currentFootY = nextPos.y - player.height;
+const floorY = getFloorHeightAt(nextPos.x, nextPos.z, oldPos.y - player.height);
+if (currentFootY <= floorY && player.vel.y <= 0) {
+nextPos.y = floorY + player.height;
+player.vel.y = 0;
+player.onGround = true;
 } else {
-characterRig.scale.set(1, 1, 1);
-characterRig.rotation.x = 0.15;
-playerState.runCycle += dt * (currentSpeed * 0.65);
-const swing = Math.sin(playerState.runCycle);
-leftLeg.rotation.x = swing * 0.95;
-rightLeg.rotation.x = -swing * 0.95;
-leftArm.rotation.x = -swing * 0.85;
-rightArm.rotation.x = swing * 0.85;
-characterRig.position.y = Math.abs(Math.cos(playerState.runCycle)) * 0.14;
+player.onGround = false;
 }
-trackChunks.forEach(chunk => {
-chunk.position.z += moveDist;
-});
-if (trackChunks[0].position.z > CONFIG.CHUNK_LENGTH) {
-const oldChunk = trackChunks.shift();
-scene.remove(oldChunk);
-const lastZ = trackChunks[trackChunks.length - 1].position.z;
-createEnvironmentChunk(lastZ - CONFIG.CHUNK_LENGTH, false);
+player.pos.copy(nextPos);
+// 行走鏡頭輕微起伏（增強真實感）
+let bobOffset = 0;
+if (player.onGround && moveLen > 0.1) {
+walkBobTimer += dt * (isSprinting ? 14 : 9);
+bobOffset = Math.sin(walkBobTimer) * 0.06;
+} else {
+walkBobTimer = 0;
 }
-const playerMinY = playerState.y;
-const playerMaxY = playerState.y + (playerState.isSliding ? 0.95 : 2.1);
-for (let i = obstacles.length - 1; i >= 0; i--) {
-const obs = obstacles[i];
-obs.mesh.position.z += moveDist;
-const zDist = Math.abs(obs.mesh.position.z);
-const xDist = Math.abs(obs.mesh.position.x - playerState.x);
-if (zDist < obs.halfDepth + 0.35 && xDist < 0.75) {
-if (playerMaxY > obs.minY + 0.1 && playerMinY < obs.maxY - 0.1) {
-triggerGameOver();
-break;
-}
-}
-if (obs.mesh.position.z > 20) {
-scene.remove(obs.mesh);
-obstacles.splice(i, 1);
-}
-}
-for (let i = coinItems.length - 1; i >= 0; i--) {
-const c = coinItems[i];
-c.mesh.position.z += moveDist;
-c.mesh.rotation.y += 3.5 * dt;
-const zDist = Math.abs(c.mesh.position.z);
-const xDist = Math.abs(c.mesh.position.x - playerState.x);
-const yDist = Math.abs(c.mesh.position.y - (playerState.y + 1.0));
-if (!c.collected && zDist < 1.1 && xDist < 0.95 && yDist < 1.3) {
-c.collected = true;
-coins++;
-score += 50;
-document.getElementById('coin-display').textContent = coins;
-spawnParticles(c.mesh.position, 0xfbbf24, 8);
-scene.remove(c.mesh);
-coinItems.splice(i, 1);
-continue;
-}
-if (c.mesh.position.z > 15) {
-scene.remove(c.mesh);
-coinItems.splice(i, 1);
-}
-}
-}
-const targetCamX = playerState.x * 0.45;
-const targetCamY = 5.2 + playerState.y * 0.35;
-camera.position.x += (targetCamX - camera.position.x) * 8 * dt;
-camera.position.y += (targetCamY - camera.position.y) * 8 * dt;
-if (cameraShake > 0) {
-camera.position.x += (Math.random() - 0.5) * cameraShake;
-camera.position.y += (Math.random() - 0.5) * cameraShake;
-cameraShake = Math.max(0, cameraShake - dt * 2.5);
-}
-camera.lookAt(playerState.x * 0.25, 1.8 + playerState.y * 0.2, -12);
+// 更新相機位置與歐拉角旋轉
+camera.position.set(player.pos.x, player.pos.y + bobOffset, player.pos.z);
+const euler = new THREE.Euler(player.pitch, player.yaw, 0, 'YXZ');
+camera.quaternion.setFromEuler(euler);
+coordsEl.textContent = 座標: X ${player.pos.x.toFixed(1)} | Z ${player.pos.z.toFixed(1)};
 renderer.render(scene, camera);
 }
 window.addEventListener('resize', () => {
@@ -823,7 +615,4 @@ camera.aspect = window.innerWidth / window.innerHeight;
 camera.updateProjectionMatrix();
 renderer.setSize(window.innerWidth, window.innerHeight);
 });
-for (let i = 0; i < CONFIG.VISIBLE_CHUNKS; i++) {
-createEnvironmentChunk(-i * CONFIG.CHUNK_LENGTH, i < 2);
-}
 animate();
