@@ -1,613 +1,352 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D 開放世界探索</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>寫實草地小貓衝刺 - 3D 體驗版</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #1a2634; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    #canvas-container { width: 100%; height: 100%; position: relative; }
-    
-    /* 準星 */
-    #crosshair {
-      position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
-      background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(0, 0, 0, 0.5);
-      border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
-    }
-
-    /* 開始與說明介面 */
-    #overlay {
-      position: absolute; inset: 0; background: rgba(12, 18, 26, 0.78);
-      backdrop-filter: blur(8px); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: #fff; z-index: 20;
-      text-align: center; padding: 24px;
-    }
-    #overlay h1 { font-size: 28px; margin-bottom: 12px; letter-spacing: 1px; }
-    #overlay p { font-size: 15px; color: #cbd5e1; max-width: 440px; line-height: 1.6; margin-bottom: 24px; }
-    #start-btn {
-      padding: 14px 36px; font-size: 18px; font-weight: 600; color: #0f172a;
-      background: #38bdf8; border: none; border-radius: 999px; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35); transition: transform 0.15s;
-    }
-    #start-btn:active { transform: scale(0.96); }
-
-    /* 狀態列 */
+    body { overflow: hidden; background: #87CEEB; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; touch-action: none; }
     #hud {
-      position: absolute; top: 14px; left: 14px; color: #fff;
-      background: rgba(15, 23, 42, 0.55); padding: 10px 14px; border-radius: 10px;
-      font-size: 13px; line-height: 1.5; pointer-events: none; z-index: 10;
-      backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.1);
+      position: absolute; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 5;
     }
-
-    /* 手機/平板虛擬搖桿與按鈕 */
-    #mobile-controls {
-      position: absolute; inset: 0; pointer-events: none; z-index: 15; display: none;
+    .badge {
+      background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);
+      color: #fff; padding: 10px 18px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2); font-weight: 700; font-size: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     }
-    #joystick-zone {
-      position: absolute; bottom: 30px; left: 30px; width: 120px; height: 120px;
-      background: rgba(255, 255, 255, 0.12); border: 2px solid rgba(255, 255, 255, 0.25);
-      border-radius: 50%; pointer-events: auto; touch-action: none;
+    .highlight { color: #fbbf24; font-size: 20px; }
+    #controls {
+      position: absolute; bottom: 24px; left: 20px; right: 20px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      pointer-events: none; z-index: 5;
     }
-    #joystick-knob {
-      position: absolute; top: 35px; left: 35px; width: 46px; height: 46px;
-      background: rgba(255, 255, 255, 0.65); border-radius: 50%; pointer-events: none;
+    .btn-group { display: flex; gap: 12px; pointer-events: auto; }
+    .ctrl-btn {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.6); color: #fff;
+      font-size: 22px; font-weight: 800; display: flex; justify-content: center; align-items: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25); cursor: pointer;
     }
-    #jump-btn, #sprint-btn {
-      position: absolute; right: 30px; width: 68px; height: 68px;
-      border-radius: 50%; background: rgba(255, 255, 255, 0.18);
-      border: 2px solid rgba(255, 255, 255, 0.35); color: #fff;
-      font-size: 15px; font-weight: bold; display: flex; align-items: center;
-      justify-content: center; pointer-events: auto; touch-action: none;
+    .ctrl-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.45); }
+    .action-btn {
+      width: auto; padding: 0 22px; border-radius: 34px; font-size: 16px;
     }
-    #jump-btn { bottom: 35px; }
-    #sprint-btn { bottom: 118px; width: 56px; height: 56px; font-size: 13px; }
-    #look-zone {
-      position: absolute; top: 0; right: 0; width: 55%; height: 100%;
-      pointer-events: auto; touch-action: none;
+    .boost { background: rgba(245, 158, 11, 0.8); border-color: #fef08a; }
+    .trap { background: rgba(120, 53, 15, 0.85); border-color: #fdba74; }
+    #tip {
+      position: absolute; top: 75px; width: 100%; text-align: center;
+      color: #1e293b; font-size: 13px; font-weight: 600;
+      text-shadow: 0 1px 4px rgba(255,255,255,0.8); pointer-events: none;
     }
   </style>
+  <script src="https://cloudflare.com"></script>
 </head>
 <body>
-  <div id="canvas-container"></div>
-  <div id="crosshair"></div>
-
   <div id="hud">
-    <div><strong>開放世界場景</strong></div>
-    <div id="coords">座標: X 0.0 | Z 0.0</div>
-    <div style="color:#94a3b8; font-size:12px; margin-top:4px;">電腦: WASD 移動 / 空白鍵跳躍 / Shift 奔跑 / 滑鼠轉向<br>手機平板: 左下搖桿移動 / 右側滑動轉向</div>
+    <div class="badge">整蠱對手：<span id="score" class="highlight">0</span> 次</div>
+    <div class="badge" id="speed-tag">速度：正常</div>
+  </div>
+  <div id="tip">電腦：WASD / 方向鍵移動，空白鍵衝刺，E 放陷阱 ｜ 手機/iPad：用下方按鈕</div>
+
+  <div id="controls">
+    <div class="btn-group">
+      <div class="ctrl-btn" id="btn-left">◀</div>
+      <div class="ctrl-btn" id="btn-right">▶</div>
+    </div>
+    <div class="btn-group">
+      <div class="ctrl-btn action-btn trap" id="btn-trap">💩 陷阱</div>
+      <div class="ctrl-btn action-btn boost" id="btn-boost">⚡ 暴衝</div>
+    </div>
   </div>
 
-  <div id="overlay">
-    <h1>3D 開放世界探索</h1>
-    <p>包含即時動態光影、自然起伏地形、古城遺跡、巨石陣與真實碰撞障礙物。支援電腦鍵盤滑鼠及手機／平板觸控操作。</p>
-    <button id="start-btn">進入世界</button>
-  </div>
-
-  <div id="mobile-controls">
-    <div id="look-zone"></div>
-    <div id="joystick-zone"><div id="joystick-knob"></div></div>
-    <div id="sprint-btn">奔跑</div>
-    <div id="jump-btn">跳躍</div>
-  </div>
-
-  <!-- 引入 Three.js -->
-  <script src="https://cloudflare.com"></script>
   <script>
-    // ==========================================
-    // 1. 程序化高擬真紋理生成器 (無需外部圖片)
-    // ==========================================
-    function createProceduralTexture(type) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-
-      if (type === 'grass') {
-        ctx.fillStyle = '#3b5e2b';
-        ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 28000; i++) {
-          const x = Math.random() * 512;
-          const y = Math.random() * 512;
-          const shade = Math.random();
-          ctx.fillStyle = shade > 0.6 ? '#4a7337' : (shade > 0.3 ? '#2f4d21' : '#586935');
-          ctx.fillRect(x, y, 2, 4);
-        }
-      } else if (type === 'stone') {
-        ctx.fillStyle = '#6e7378';
-        ctx.fillRect(0, 0, 512, 512);
-        // 岩石雜訊與裂紋
-        for (let i = 0; i < 18000; i++) {
-          const x = Math.random() * 512;
-          const y = Math.random() * 512;
-          const v = Math.floor(85 + Math.random() * 55);
-          ctx.fillStyle = `rgb(${v},${v},${v + 4})`;
-          ctx.fillRect(x, y, 3, 3);
-        }
-        ctx.strokeStyle = 'rgba(30,32,35,0.45)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 18; i++) {
-          ctx.beginPath();
-          let cx = Math.random() * 512, cy = Math.random() * 512;
-          ctx.moveTo(cx, cy);
-          for (let j = 0; j < 6; j++) {
-            cx += (Math.random() - 0.5) * 60;
-            cy += (Math.random() - 0.5) * 60;
-            ctx.lineTo(cx, cy);
-          }
-          ctx.stroke();
-        }
-      } else if (type === 'wood') {
-        ctx.fillStyle = '#5c3c24';
-        ctx.fillRect(0, 0, 512, 512);
-        for (let y = 0; y < 512; y += 2) {
-          const wave = Math.sin(y * 0.08) * 12;
-          ctx.fillStyle = (y % 6 === 0) ? '#462b18' : '#6b472b';
-          ctx.fillRect(0, y, 512, 2);
-          ctx.fillStyle = 'rgba(30,15,5,0.15)';
-          ctx.fillRect(128 + wave, y, 40, 2);
-        }
-      } else if (type === 'brick') {
-        ctx.fillStyle = '#7c766e';
-        ctx.fillRect(0, 0, 512, 512);
-        const rows = 8, cols = 4;
-        const bh = 512 / rows, bw = 512 / cols;
-        for (let r = 0; r < rows; r++) {
-          const offset = (r % 2) * (bw / 2);
-          for (let c = -1; c <= cols; c++) {
-            const shade = 115 + Math.floor(Math.random() * 35);
-            ctx.fillStyle = `rgb(${shade + 10}, ${shade + 4}, ${shade - 5})`;
-            ctx.fillRect(c * bw + offset + 3, r * bh + 3, bw - 6, bh - 6);
-          }
-        }
-      }
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    }
-
-    const grassTex = createProceduralTexture('grass');
-    grassTex.repeat.set(45, 45);
-    const stoneTex = createProceduralTexture('stone');
-    const woodTex = createProceduralTexture('wood');
-    const brickTex = createProceduralTexture('brick');
-    brickTex.repeat.set(2, 2);
-
-    // ==========================================
-    // 2. 初始化場景、相機與真實光影渲染器
-    // ==========================================
+    // 1. 場景與寫實光影設定
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x8bb8e8);
-    scene.fog = new THREE.FogExp2(0x8bb8e8, 0.0085);
+    scene.background = new THREE.Color(0x93c5fd);
+    scene.fog = new THREE.FogExp2(0x93c5fd, 0.012);
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 300);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 180);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    document.getElementById('canvas-container').appendChild(renderer.domElement);
+    renderer.toneMappingExposure = 1.1;
+    document.body.appendChild(renderer.domElement);
 
-    // 自然天光與太陽方向光（帶陰影）
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3f5232, 0.65);
-    hemiLight.position.set(0, 50, 0);
+    // 太陽光與環境光
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3f6212, 0.75);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.35);
-    sunLight.position.set(60, 95, 45);
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.3);
+    sunLight.position.set(25, 45, 20);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 240;
-    const d = 85;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    const d = 45;
+    sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
     scene.add(sunLight);
 
-    // 遠方太陽視覺光球
-    const sunSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(6, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xfffbeb })
-    );
-    sunSphere.position.copy(sunLight.position).multiplyScalar(1.8);
-    scene.add(sunSphere);
-
-    // ==========================================
-    // 3. 自然起伏地形與碰撞箱陣列
-    // ==========================================
-    const colliders = []; // 儲存所有可碰撞障礙物 { minX, maxX, minY, maxY, minZ, maxZ }
-
-    function getTerrainHeight(x, z) {
-      // 平緩山丘與谷地演算法，中心出生點附近保持平坦
-      const distFromCenter = Math.hypot(x, z);
-      const flatFactor = Math.min(1, Math.max(0, (distFromCenter - 8) / 18));
-      const h = (Math.sin(x * 0.04) * Math.cos(z * 0.04) * 3.2 + Math.sin(x * 0.09 + z * 0.07) * 1.1) * flatFactor;
-      return h;
+    // 2. 程序化 PBR 草地貼圖
+    function createGrassTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#4d7c0f';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 12000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? '#65a30d' : '#365314';
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 6);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(30, 30);
+      return tex;
     }
-
-    const groundGeo = new THREE.PlaneGeometry(320, 320, 128, 128);
-    groundGeo.rotateX(-Math.PI / 2);
-    const posAttr = groundGeo.attributes.position;
-    for (let i = 0; i < posAttr.count; i++) {
-      const x = posAttr.getX(i);
-      const z = posAttr.getZ(i);
-      posAttr.setY(i, getTerrainHeight(x, z));
-    }
-    groundGeo.computeVertexNormals();
 
     const groundMat = new THREE.MeshStandardMaterial({
-      map: grassTex,
-      roughness: 0.92,
-      metalness: 0.02
+      map: createGrassTexture(),
+      roughness: 0.85,
+      metalness: 0.05
     });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // 3. InstancedMesh 批量渲染立體微風小草（高效能關鍵）
+    const grassCount = 4500;
+    const bladeGeo = new THREE.ConeGeometry(0.08, 0.55, 3);
+    bladeGeo.translate(0, 0.27, 0);
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.7 });
+    const grassField = new THREE.InstancedMesh(bladeGeo, bladeMat, grassCount);
+    const dummy = new THREE.Object3D();
+    const grassData = [];
+
+    for (let i = 0; i < grassCount; i++) {
+      const x = (Math.random() - 0.5) * 140;
+      const z = (Math.random() - 0.5) * 140;
+      const scale = 0.7 + Math.random() * 0.9;
+      dummy.position.set(x, 0, z);
+      dummy.scale.set(scale, scale, scale);
+      dummy.rotation.y = Math.random() * Math.PI;
+      dummy.updateMatrix();
+      grassField.setMatrixAt(i, dummy.matrix);
+      grassData.push({ x, z, scale, phase: Math.random() * Math.PI * 2 });
+    }
+    scene.add(grassField);
+
+    // 4. 建立 3D 小貓模型工廠
+    function createCat(bodyColor, accentColor) {
+      const group = new THREE.Group();
+      const matBody = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.6 });
+      const matAccent = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.6 });
+
+      // 身體
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 1.3), matBody);
+      torso.position.y = 0.65; torso.castShadow = true;
+      group.add(torso);
+
+      // 頭部與耳朵
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.68, 0.7), matBody);
+      head.position.set(0, 1.05, -0.65); head.castShadow = true;
+      group.add(head);
+
+      [-0.24, 0.24].forEach(ex => {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 4), matAccent);
+        ear.position.set(ex, 1.5, -0.65);
+        group.add(ear);
+      });
+
+      // 尾巴
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9, 8), matAccent);
+      tail.position.set(0, 1.0, 0.75);
+      tail.rotation.x = 0.6;
+      group.add(tail);
+
+      // 四肢
+      const legs = [];
+      [[-0.25, -0.4], [0.25, -0.4], [-0.25, 0.4], [0.25, 0.4]].forEach(pos => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.45, 0.2), matAccent);
+        leg.position.set(pos[0], 0.22, pos[1]);
+        leg.castShadow = true;
+        group.add(leg);
+        legs.push(leg);
+      });
+
+      return { mesh: group, legs, tail, stunTimer: 0 };
+    }
+
+    const player = createCat(0xf97316, 0xffedd5); // 橘貓主角
+    scene.add(player.mesh);
+
+    // AI 對手小貓
+    const rivals = [
+      createCat(0x334155, 0x94a3b8),
+      createCat(0xfef08a, 0xca8a04),
+      createCat(0xf8fafc, 0xcbd5e1)
+    ];
+    rivals.forEach((r, idx) => {
+      r.mesh.position.set((idx - 1) * 4, 0, -6 - idx * 3);
+      r.angle = 0;
+      scene.add(r.mesh);
+    });
+
+    // 環境樹木裝飾
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
+    for (let i = 0; i < 35; i++) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3.5, 8), trunkMat);
+      trunk.position.y = 1.75; trunk.castShadow = true;
+      const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4, 1), leafMat);
+      leaves.position.y = 4.5; leaves.castShadow = true;
+      tree.add(trunk, leaves);
+      let tx = (Math.random() - 0.5) * 130;
+      let tz = (Math.random() - 0.5) * 130;
+      if (Math.abs(tx) < 8 && Math.abs(tz) < 8) tx += 15;
+      tree.position.set(tx, 0, tz);
+      scene.add(tree);
+    }
+
+    // 5. 遊戲狀態與控制
+    const state = {
+      angle: 0, speed: 12, isBoosting: false, boostTimer: 0,
+      turnLeft: false, turnRight: false, score: 0, runCycle: 0
+    };
+    const traps = [];
+
+    function triggerBoost() {
+      state.isBoosting = true;
+      state.boostTimer = 2.2;
+      document.getElementById('speed-tag').textContent = '速度：⚡ 超級暴衝！';
+      document.getElementById('speed-tag').style.color = '#fbbf24';
+    }
+
+    function dropTrap() {
+      const trapGroup = new THREE.Group();
+      const poopMat = new THREE.MeshStandardMaterial({ color: 0x5c2d0c, roughness: 0.4 });
+      const b1 = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.35, 12), poopMat);
+      b1.position.y = 0.17;
+      const b2 = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.3, 12), poopMat);
+      b2.position.y = 0.4;
+      trapGroup.add(b1, b2);
+
+      // 放喺主角正後方
+      const backX = player.mesh.position.x + Math.sin(state.angle) * 1.4;
+      const backZ = player.mesh.position.z + Math.cos(state.angle) * 1.4;
+      trapGroup.position.set(backX, 0, backZ);
+      scene.add(trapGroup);
+      traps.push({ mesh: trapGroup, active: true });
+    }
+
+    // 鍵盤與觸控綁定
+    window.addEventListener('keydown', e => {
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') state.turnLeft = true;
 請謹慎使用程式碼。
-ground.receiveShadow = true;
-scene.add(ground);
-// 註冊長方體碰撞箱輔助函式
-function addBoxCollider(mesh, w, h, d) {
-const box = {
-minX: mesh.position.x - w / 2,
-maxX: mesh.position.x + w / 2,
-minY: mesh.position.y - h / 2,
-maxY: mesh.position.y + h / 2,
-minZ: mesh.position.z - d / 2,
-maxZ: mesh.position.z + d / 2
+if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') state.turnRight = true;
+if (e.key === ' ') triggerBoost();
+if (e.key === 'e' || e.key === 'E') dropTrap();
+});
+window.addEventListener('keyup', e => {
+if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') state.turnLeft = false;
+if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') state.turnRight = false;
+});
+const bindBtn = (id, onDown, onUp) => {
+const el = document.getElementById(id);
+el.addEventListener('pointerdown', e => { e.preventDefault(); onDown(); });
+if (onUp) el.addEventListener('pointerup', e => { e.preventDefault(); onUp(); });
 };
-colliders.push(box);
-}
-// ==========================================
-// 4. 建立寫實場景障礙物（遺跡、巨石、樹木、木箱）
-// ==========================================
-const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, metalness: 0.08 });
-const brickMat = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.88, metalness: 0.05 });
-const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78, metalness: 0.05 });
-const leafMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.85 });
-// A. 古城石牆與石柱遺跡
-function createRuinWall(x, z, w, h, d, rotY = 0) {
-const y = getTerrainHeight(x, z) + h / 2 - 0.2;
-const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), brickMat);
-wall.position.set(x, y, z);
-wall.rotation.y = rotY;
-wall.castShadow = true;
-wall.receiveShadow = true;
-scene.add(wall);
-if (rotY === 0) addBoxCollider(wall, w, h, d);
-}
-// 遺跡廣場建築群
-createRuinWall(0, -18, 14, 4.5, 1.4);
-createRuinWall(-9, -11, 1.4, 3.8, 12);
-createRuinWall(9, -11, 1.4, 3.8, 12);
-// 可攀爬的階梯石台
-createRuinWall(-4, -14, 3.2, 0.8, 3.2);
-createRuinWall(-4, -15.8, 3.2, 1.6, 2.2);
-createRuinWall(0, -15.8, 4.5, 2.3, 2.2);
-// 石柱陣
-const pillarPositions = [
-[-6, -6], [6, -6], [-6, -24], [6, -24], [18, 8], [24, 8], [18, 16], [24, 16]
-];
-pillarPositions.forEach(([px, pz]) => {
-const h = 5 + Math.random() * 2;
-const py = getTerrainHeight(px, pz) + h / 2 - 0.2;
-const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, h, 12), stoneMat);
-pillar.position.set(px, py, pz);
-pillar.castShadow = true;
-pillar.receiveShadow = true;
-scene.add(pillar);
-addBoxCollider(pillar, 1.3, h, 1.3);
-});
-// B. 不規則風化巨石（帶碰撞）
-for (let i = 0; i < 42; i++) {
-const angle = Math.random() * Math.PI * 2;
-const dist = 10 + Math.random() * 110;
-const rx = Math.cos(angle) * dist;
-const rz = Math.sin(angle) * dist;
-const scaleX = 1.2 + Math.random() * 2.8;
-const scaleY = 0.9 + Math.random() * 2.2;
-const scaleZ = 1.2 + Math.random() * 2.8;
-const rockGeo = new THREE.DodecahedronGeometry(1, 1);
-// 輕微扭曲頂點令石頭更自然
-const rPos = rockGeo.attributes.position;
-for (let j = 0; j < rPos.count; j++) {
-rPos.setXYZ(
-j,
-rPos.getX(j) * (0.85 + Math.random() * 0.3),
-rPos.getY(j) * (0.85 + Math.random() * 0.3),
-rPos.getZ(j) * (0.85 + Math.random() * 0.3)
-);
-}
-rockGeo.computeVertexNormals();
-const rock = new THREE.Mesh(rockGeo, stoneMat);
-rock.scale.set(scaleX, scaleY, scaleZ);
-const ry = getTerrainHeight(rx, rz) + scaleY * 0.55;
-rock.position.set(rx, ry, rz);
-rock.castShadow = true;
-rock.receiveShadow = true;
-scene.add(rock);
-addBoxCollider(rock, scaleX * 1.5, scaleY * 1.5, scaleZ * 1.5);
-}
-// C. 寫實松樹與闊葉樹（樹幹帶碰撞）
-function createTree(tx, tz) {
-const ty = getTerrainHeight(tx, tz);
-const trunkH = 3.2 + Math.random() * 1.5;
-const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, trunkH, 8), woodMat);
-trunk.position.set(tx, ty + trunkH / 2 - 0.1, tz);
-trunk.castShadow = true;
-trunk.receiveShadow = true;
-scene.add(trunk);
-addBoxCollider(trunk, 0.75, trunkH, 0.75);
-// 多層樹冠
-for (let layer = 0; layer < 3; layer++) {
-const crownR = 2.4 - layer * 0.55;
-const crownH = 2.6 - layer * 0.3;
-const crown = new THREE.Mesh(new THREE.ConeGeometry(crownR, crownH, 9), leafMat);
-crown.position.set(tx, ty + trunkH + layer * 1.25, tz);
-crown.castShadow = true;
-crown.receiveShadow = true;
-scene.add(crown);
-}
-}
-for (let i = 0; i < 65; i++) {
-const angle = Math.random() * Math.PI * 2;
-const dist = 14 + Math.random() * 120;
-const tx = Math.cos(angle) * dist;
-const tz = Math.sin(angle) * dist;
-// 避開中心遺跡區
-if (Math.abs(tx) < 12 && tz > -26 && tz < 5) continue;
-createTree(tx, tz);
-}
-// D. 補給木箱堆（可跳上去當踏腳石）
-const crates = [
-[4, 2, 1.2], [5.3, 2, 1.2], [4.6, 2, 1.2, 1.2],
-[-5, 4, 1.4], [-6.5, 4.5, 1.0], [12, -4, 1.5]
-];
-crates.forEach(([cx, cz, size, extraY = 0]) => {
-const cy = getTerrainHeight(cx, cz) + size / 2 + extraY;
-const crate = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), woodMat);
-crate.position.set(cx, cy, cz);
-crate.castShadow = true;
-crate.receiveShadow = true;
-scene.add(crate);
-addBoxCollider(crate, size, size, size);
-});
-// ==========================================
-// 5. 玩家第一身物理移動與碰撞檢測系統
-// ==========================================
-const player = {
-pos: new THREE.Vector3(0, 2, 6),
-vel: new THREE.Vector3(0, 0, 0),
-radius: 0.45,
-height: 1.75,
-yaw: 0,
-pitch: 0,
-onGround: false,
-sprint: false
-};
-const keys = {};
-window.addEventListener('keydown', (e) => {
-keys[e.code] = true;
-if (e.code === 'Space' && player.onGround) {
-player.vel.y = 8.2;
-player.onGround = false;
-}
-});
-window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-// 滑鼠視角控制（Pointer Lock）
-const overlay = document.getElementById('overlay');
-const startBtn = document.getElementById('start-btn');
-const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-startBtn.addEventListener('click', () => {
-overlay.style.display = 'none';
-if (isTouchDevice) {
-document.getElementById('mobile-controls').style.display = 'block';
-} else {
-renderer.domElement.requestPointerLock();
-}
-});
-document.addEventListener('pointerlockchange', () => {
-if (!isTouchDevice && document.pointerLockElement !== renderer.domElement) {
-overlay.style.display = 'flex';
-startBtn.textContent = '繼續探索';
-}
-});
-document.addEventListener('mousemove', (e) => {
-if (document.pointerLockElement === renderer.domElement) {
-player.yaw -= e.movementX * 0.0022;
-player.pitch -= e.movementY * 0.0022;
-player.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, player.pitch));
-}
-});
-// 手機／平板觸控搖桿與滑動視角
-let joyVec = { x: 0, y: 0 };
-const joyZone = document.getElementById('joystick-zone');
-const joyKnob = document.getElementById('joystick-knob');
-let joyTouchId = null;
-joyZone.addEventListener('touchstart', (e) => {
-e.preventDefault();
-const t = e.changedTouches[0];
-joyTouchId = t.identifier;
-updateJoystick(t);
-}, { passive: false });
-joyZone.addEventListener('touchmove', (e) => {
-e.preventDefault();
-for (let t of e.changedTouches) {
-if (t.identifier === joyTouchId) updateJoystick(t);
-}
-}, { passive: false });
-const resetJoystick = () => {
-joyTouchId = null;
-joyVec = { x: 0, y: 0 };
-joyKnob.style.transform = translate(0px, 0px);
-};
-joyZone.addEventListener('touchend', resetJoystick);
-joyZone.addEventListener('touchcancel', resetJoystick);
-function updateJoystick(touch) {
-const rect = joyZone.getBoundingClientRect();
-const cx = rect.left + rect.width / 2;
-const cy = rect.top + rect.height / 2;
-let dx = touch.clientX - cx;
-let dy = touch.clientY - cy;
-const maxR = 38;
-const dist = Math.hypot(dx, dy);
-if (dist > maxR) {
-dx = (dx / dist) * maxR;
-dy = (dy / dist) * maxR;
-}
-joyKnob.style.transform = translate(${dx}px, ${dy}px);
-joyVec.x = dx / maxR;
-joyVec.y = dy / maxR;
-}
-// 觸控視角轉向
-const lookZone = document.getElementById('look-zone');
-let lastLookX = 0, lastLookY = 0, lookTouchId = null;
-lookZone.addEventListener('touchstart', (e) => {
-const t = e.changedTouches[0];
-lookTouchId = t.identifier;
-lastLookX = t.clientX;
-lastLookY = t.clientY;
-}, { passive: true });
-lookZone.addEventListener('touchmove', (e) => {
-for (let t of e.changedTouches) {
-if (t.identifier === lookTouchId) {
-const dx = t.clientX - lastLookX;
-const dy = t.clientY - lastLookY;
-lastLookX = t.clientX;
-lastLookY = t.clientY;
-player.yaw -= dx * 0.0055;
-player.pitch -= dy * 0.0055;
-player.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, player.pitch));
-}
-}
-}, { passive: true });
-document.getElementById('jump-btn').addEventListener('touchstart', (e) => {
-e.preventDefault();
-if (player.onGround) {
-player.vel.y = 8.2;
-player.onGround = false;
-}
-});
-const sprintBtn = document.getElementById('sprint-btn');
-sprintBtn.addEventListener('touchstart', (e) => { e.preventDefault(); player.sprint = true; sprintBtn.style.background = 'rgba(56,189,248,0.5)'; });
-sprintBtn.addEventListener('touchend', () => { player.sprint = false; sprintBtn.style.background = 'rgba(255,255,255,0.18)'; });
-// AABB 碰撞檢測與滑動處理
-function resolveCollisions(oldPos, newPos) {
-const r = player.radius;
-const footY = newPos.y - player.height;
-const headY = newPos.y + 0.15;
-for (let b of colliders) {
-// 檢查高度是否重疊
-if (headY > b.minY && footY < b.maxY - 0.08) {
-// 檢查水平 X 與 Z 是否重疊
-if (newPos.x + r > b.minX && newPos.x - r < b.maxX &&
-newPos.z + r > b.minZ && newPos.z - r < b.maxZ) {
-// 判斷從哪個方向撞入並推回
-const overlapLeft = (newPos.x + r) - b.minX;
-const overlapRight = b.maxX - (newPos.x - r);
-const overlapFront = (newPos.z + r) - b.minZ;
-const overlapBack = b.maxZ - (newPos.z - r);
-const minOverlap = Math.min(overlapLeft, overlapRight, overlapFront, overlapBack);
-if (minOverlap === overlapLeft) newPos.x = b.minX - r;
-else if (minOverlap === overlapRight) newPos.x = b.maxX + r;
-else if (minOverlap === overlapFront) newPos.z = b.minZ - r;
-else if (minOverlap === overlapBack) newPos.z = b.maxZ + r;
-}
-}
-}
-}
-function getFloorHeightAt(x, z, currentFootY) {
-let floorY = getTerrainHeight(x, z);
-const r = player.radius * 0.85;
-for (let b of colliders) {
-if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) {
-// 如果玩家腳底在障礙物頂部附近或上方，則可站立在障礙物上
-if (currentFootY >= b.maxY - 0.45 && b.maxY > floorY) {
-floorY = b.maxY;
-}
-}
-}
-return floorY;
-}
-// ==========================================
-// 6. 主遊戲迴圈
-// ==========================================
+bindBtn('btn-left', () => state.turnLeft = true, () => state.turnLeft = false);
+bindBtn('btn-right', () => state.turnRight = true, () => state.turnRight = false);
+bindBtn('btn-boost', triggerBoost);
+bindBtn('btn-trap', dropTrap);
+// 6. 主循環動畫
 const clock = new THREE.Clock();
-const coordsEl = document.getElementById('coords');
-let walkBobTimer = 0;
 function animate() {
 requestAnimationFrame(animate);
 const dt = Math.min(clock.getDelta(), 0.05);
-// 計算移動輸入
-let forwardInput = 0;
-let rightInput = 0;
-if (keys['KeyW'] || keys['ArrowUp']) forwardInput += 1;
-if (keys['KeyS'] || keys['ArrowDown']) forwardInput -= 1;
-if (keys['KeyD'] || keys['ArrowRight']) rightInput += 1;
-if (keys['KeyA'] || keys['ArrowLeft']) rightInput -= 1;
-if (Math.abs(joyVec.x) > 0.05 || Math.abs(joyVec.y) > 0.05) {
-forwardInput = -joyVec.y;
-rightInput = joyVec.x;
+const elapsed = clock.getElapsedTime();
+// 微風吹草動畫（僅更新主角附近草地以保持極致流暢）
+for (let i = 0; i < grassCount; i += 2) {
+const g = grassData[i];
+dummy.position.set(g.x, 0, g.z);
+dummy.scale.set(g.scale, g.scale, g.scale);
+dummy.rotation.set(Math.sin(elapsed * 2.5 + g.phase) * 0.18, g.phase, 0);
+dummy.updateMatrix();
+grassField.setMatrixAt(i, dummy.matrix);
 }
-const isSprinting = keys['ShiftLeft'] || keys['ShiftRight'] || player.sprint;
-const moveSpeed = isSprinting ? 11.5 : 6.2;
-// 根據視角計算水平前進與側移向量
-const sinY = Math.sin(player.yaw);
-const cosY = Math.cos(player.yaw);
-const moveX = (-sinY * forwardInput + cosY * rightInput);
-const moveZ = (-cosY * forwardInput - sinY * rightInput);
-const moveLen = Math.hypot(moveX, moveZ);
-if (moveLen > 0) {
-const normX = moveX / Math.max(1, moveLen);
-const normZ = moveZ / Math.max(1, moveLen);
-player.vel.x = normX * moveSpeed;
-player.vel.z = normZ * moveSpeed;
-} else {
-player.vel.x *= 0.8;
-player.vel.z *= 0.8;
+grassField.instanceMatrix.needsUpdate = true;
+// 主角轉向與移動
+if (state.turnLeft) state.angle += 2.6 * dt;
+if (state.turnRight) state.angle -= 2.6 * dt;
+if (state.isBoosting) {
+state.boostTimer -= dt;
+if (state.boostTimer <= 0) {
+state.isBoosting = false;
+document.getElementById('speed-tag').textContent = '速度：正常';
+document.getElementById('speed-tag').style.color = '#fff';
 }
-// 重力計算
-player.vel.y -= 21.0 * dt;
-const oldPos = player.pos.clone();
-const nextPos = player.pos.clone();
-nextPos.x += player.vel.x * dt;
-nextPos.z += player.vel.z * dt;
-// 世界邊界限制
-nextPos.x = Math.max(-145, Math.min(145, nextPos.x));
-nextPos.z = Math.max(-145, Math.min(145, nextPos.z));
-// 水平障礙物碰撞
-resolveCollisions(oldPos, nextPos);
-// 垂直地面與障礙物頂部落地檢測
-nextPos.y += player.vel.y * dt;
-const currentFootY = nextPos.y - player.height;
-const floorY = getFloorHeightAt(nextPos.x, nextPos.z, oldPos.y - player.height);
-if (currentFootY <= floorY && player.vel.y <= 0) {
-nextPos.y = floorY + player.height;
-player.vel.y = 0;
-player.onGround = true;
-} else {
-player.onGround = false;
 }
-player.pos.copy(nextPos);
-// 行走鏡頭輕微起伏（增強真實感）
-let bobOffset = 0;
-if (player.onGround && moveLen > 0.1) {
-walkBobTimer += dt * (isSprinting ? 14 : 9);
-bobOffset = Math.sin(walkBobTimer) * 0.06;
-} else {
-walkBobTimer = 0;
+const currentSpeed = state.isBoosting ? 28 : state.speed;
+player.mesh.position.x -= Math.sin(state.angle) * currentSpeed * dt;
+player.mesh.position.z -= Math.cos(state.angle) * currentSpeed * dt;
+player.mesh.rotation.y = state.angle;
+// 邊界限制
+player.mesh.position.x = Math.max(-65, Math.min(65, player.mesh.position.x));
+player.mesh.position.z = Math.max(-65, Math.min(65, player.mesh.position.z));
+// 跑步四肢擺動
+state.runCycle += dt * currentSpeed * 1.1;
+const swing = Math.sin(state.runCycle) * 0.7;
+player.legs[0].rotation.x = swing; player.legs[3].rotation.x = swing;
+player.legs[1].rotation.x = -swing; player.legs[2].rotation.x = -swing;
+player.mesh.position.y = Math.abs(Math.cos(state.runCycle)) * 0.12;
+// 更新 AI 對手與陷阱碰撞
+rivals.forEach((r, idx) => {
+if (r.stunTimer > 0) {
+r.stunTimer -= dt;
+r.mesh.rotation.y += 14 * dt; // 中陷阱原地打轉
+return;
 }
-// 更新相機位置與歐拉角旋轉
-camera.position.set(player.pos.x, player.pos.y + bobOffset, player.pos.z);
-const euler = new THREE.Euler(player.pitch, player.yaw, 0, 'YXZ');
-camera.quaternion.setFromEuler(euler);
-coordsEl.textContent = 座標: X ${player.pos.x.toFixed(1)} | Z ${player.pos.z.toFixed(1)};
+// AI 緩慢轉向追蹤或巡邏
+r.angle += Math.sin(elapsed * 0.8 + idx) * 1.2 * dt;
+r.mesh.position.x -= Math.sin(r.angle) * 10 * dt;
+r.mesh.position.z -= Math.cos(r.angle) * 10 * dt;
+if (Math.abs(r.mesh.position.x) > 55 || Math.abs(r.mesh.position.z) > 55) r.angle += Math.PI * 0.5;
+r.mesh.rotation.y = r.angle;
+const rSwing = Math.sin(elapsed * 12 + idx) * 0.6;
+r.legs[0].rotation.x = rSwing; r.legs[1].rotation.x = -rSwing;
+// 檢查是否踩中陷阱
+for (let t = traps.length - 1; t >= 0; t--) {
+if (traps[t].active && r.mesh.position.distanceTo(traps[t].mesh.position) < 1.35) {
+r.stunTimer = 2.5;
+traps[t].active = false;
+scene.remove(traps[t].mesh);
+traps.splice(t, 1);
+state.score++;
+document.getElementById('score').textContent = state.score;
+}
+}
+});
+// 攝影機平滑跟隨與速度感拉遠
+const camDist = state.isBoosting ? 7.8 : 6.2;
+const targetCamX = player.mesh.position.x + Math.sin(state.angle) * camDist;
+const targetCamZ = player.mesh.position.z + Math.cos(state.angle) * camDist;
+camera.position.x += (targetCamX - camera.position.x) * 8 * dt;
+camera.position.z += (targetCamZ - camera.position.z) * 8 * dt;
+camera.position.y = 3.2;
+camera.lookAt(
+player.mesh.position.x - Math.sin(state.angle) * 4,
+1.1,
+player.mesh.position.z - Math.cos(state.angle) * 4
+);
 renderer.render(scene, camera);
 }
 window.addEventListener('resize', () => {
